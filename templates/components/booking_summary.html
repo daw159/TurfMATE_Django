@@ -1,0 +1,13 @@
+<dl class="booking-summary">
+    <div><dt>Facility</dt><dd>{{ booking.turf.facility.name }}</dd></div>
+    <div><dt>Turf</dt><dd>{{ booking.turf.name }}</dd></div>
+    <div><dt>Starts (PKT)</dt><dd>{{ booking.start_at|date:"D, j M Y · H:i" }}</dd></div>
+    <div><dt>Ends (PKT)</dt><dd>{{ booking.end_at|date:"D, j M Y · H:i" }}</dd></div>
+    <div><dt>Duration</dt><dd>{{ booking.duration_minutes }} min</dd></div>
+    <div><dt>Total</dt><dd>PKR {{ booking.total_amount|floatformat:2 }}</dd></div>
+    <div><dt>Status</dt><dd><span class="booking-status" data-status="{{ booking.status }}">{{ booking.get_status_display }}</span></dd></div>
+    <div><dt>Source</dt><dd>{{ booking.get_source_display }}</dd></div>
+    <div><dt>Customer</dt><dd>{{ booking.customer_name }}</dd></div>
+    <div><dt>Contact phone</dt><dd>{{ booking.customer_phone }}</dd></div>
+    {% if booking.notes and user.role == "owner" %}<div><dt>Notes</dt><dd>{{ booking.notes|linebreaksbr }}</dd></div>{% endif %}
+</dl>

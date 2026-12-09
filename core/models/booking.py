@@ -31,6 +31,10 @@ class Booking(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    @property
+    def duration_minutes(self):
+        return int((self.end_at - self.start_at).total_seconds() // 60)
+
     class Meta:
         indexes = [models.Index(fields=["turf", "status", "start_at"], name="booking_availability_idx")]
         constraints = [

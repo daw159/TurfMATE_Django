@@ -69,3 +69,11 @@ New facilities and changes to facility name, owner or address require approval. 
 Sign in as an owner and select **Pricing** in the workspace. Choose a turf from **Select Turf**. In **Set Pricing Schedule**, customize the suggested slots, set weekday and weekend prices, and mark which days count as weekends. Friday, Saturday, and Sunday are selected on a new draft. Remove any suggested slots you do not want to use. Saving adds the submitted slots as day-specific rules and preserves existing rules. Use **Individual Pricing Rules** below the schedule editor to edit, deactivate, or remove saved rates. Save changes before running a price preview.
 
 For a smoke test with demo data, preview **Cricket One** from Saturday 23:30 to Sunday 00:30 in Asia/Karachi. The total is PKR 2,400.00 with the seeded schedule. Add an active Sunday rule for 01:00–03:00 to verify that the overlap is rejected and the saved schedule is preserved. Run `python manage.py test core.test_pricing owner.tests` in the project virtual environment against MySQL for focused verification. See [the pricing service contract](docs/DATABASE.md#pricing-service-m04).
+
+## Bookings
+
+Sign in as a customer and open an eligible turf from **Explore Turfs**. Use **Quick Booking** to select consecutive hourly slots, or **Custom Booking** to enter both dates and times for partial-hour or overnight requests. Enter a contact phone and select **Book Now**. **My Bookings** shows the pending request and its saved price.
+
+Sign in as the turf's owner and open **Bookings**. Filter by turf, dates, or status. Open a pending booking to confirm or reject it. Use **Add Booking** for a walk-in, phone, or WhatsApp reservation. Manual bookings are saved as confirmed. Both paths accept future intervals of 30 minutes to 12 hours in Asia/Karachi.
+
+For a smoke test, book a future slot, confirm it as the owner, and refresh the public availability grid to check that it is booked. Create a second request and reject it to release the slot. Run `python manage.py test core.test_booking customer.tests owner.test_booking` in the project virtual environment against MySQL for focused checks, including the concurrent reservation test.

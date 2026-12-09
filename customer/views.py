@@ -1,21 +1,30 @@
+from calendar import day_name
+from datetime import timedelta
+
+from django import forms
+from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.db.models import Prefetch, Q
-from django.shortcuts import get_object_or_404, render
-from django.views.decorators.http import require_safe
+from django.db.models import F, Prefetch, Q
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST, require_safe
 
-from core.models import Facility, Turf
+from accounts.models import User
+from core.booking_forms import BookingIntervalForm
+from core.booking_views import booking_quote_response
+from core.models import Booking, Facility, Turf
+from core.permissions import role_required
+from core.services.booking import create_booking, daily_slots, eligible_facilities, eligible_turfs
+from core.services.pricing import LOCAL_ZONE
 
-
-def visible_facilities():
-    return Facility.objects.filter(
-        is_active=True, approval_status=Facility.ApprovalStatus.APPROVED, deleted_at__isnull=True,
-    )
+from .forms import CustomerBookingForm
 
 
 def visible_turfs():
-    return Turf.objects.filter(
-        facility__in=visible_facilities(), status=Turf.Status.ACTIVE, deleted_at__isnull=True,
-    ).select_related("facility").order_by("name", "pk")
+    return eligible_turfs().select_related("facility").order_by("name", "pk")
 
 
 @require_safe
@@ -39,7 +48,7 @@ def browse(request):
 @require_safe
 def facilities(request):
     query = request.GET.get("q", "").strip()[:100]
-    rows = visible_facilities().order_by("name", "pk")
+    rows = eligible_facilities().order_by("name", "pk")
     if query:
         rows = rows.filter(Q(name__icontains=query) | Q(city__icontains=query) | Q(address__icontains=query))
     return render(request, "customer/catalog.html", {
@@ -50,13 +59,81 @@ def facilities(request):
 @require_safe
 def turf_detail(request, pk):
     turf = get_object_or_404(visible_turfs(), pk=pk)
-    return render(request, "customer/catalog_detail.html", {"turf": turf, "facility": turf.facility})
+    phone = request.user.phone if request.user.is_authenticated and request.user.role == User.Role.CUSTOMER else ""
+    return _render_turf(request, turf, CustomerBookingForm(initial={"customer_phone": phone}))
+
+
+def _render_turf(request, turf, form):
+    today = timezone.localdate(timezone=LOCAL_ZONE)
+    special_rates = turf.pricingrule_set.filter(is_active=True).filter(
+        Q(valid_to__isnull=True) | Q(valid_to__gte=today)
+        | Q(valid_to=today - timedelta(days=1), end_time__lt=F("start_time")),
+    ).order_by("start_time", "weekday", "pk")[:8]
+    return render(request, "customer/catalog_detail.html", {
+        "turf": turf, "facility": turf.facility, "booking_form": form,
+        "booking_date": today.isoformat(), "special_rates": [
+            (rate, "Every day" if rate.weekday is None else day_name[rate.weekday]) for rate in special_rates
+        ],
+    })
+
+
+@require_safe
+@never_cache
+def turf_availability(request, pk):
+    turf = get_object_or_404(visible_turfs(), pk=pk)
+    try:
+        day = forms.DateField(input_formats=["%Y-%m-%d"]).clean(request.GET.get("date"))
+        slots = daily_slots(turf, day)
+    except ValidationError:
+        return JsonResponse({"error": "Choose a valid date for this turf."}, status=400)
+    return JsonResponse({"slots": slots})
+
+
+@require_safe
+@never_cache
+def turf_quote(request, pk):
+    turf = get_object_or_404(visible_turfs(), pk=pk)
+    return booking_quote_response(turf, BookingIntervalForm(request.GET))
+
+
+@role_required(User.Role.CUSTOMER)
+@require_POST
+def book(request, pk):
+    turf = get_object_or_404(visible_turfs(), pk=pk)
+    form = CustomerBookingForm(request.POST)
+    if form.is_valid():
+        try:
+            booking = create_booking(actor=request.user, turf=turf, source=Booking.Source.ONLINE, **form.cleaned_data)
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            messages.success(request, "Booking requested. It is pending until the owner confirms it.")
+            return redirect("customer:booking_detail", pk=booking.pk)
+    return _render_turf(request, turf, form)
+
+
+@role_required(User.Role.CUSTOMER)
+@require_safe
+@never_cache
+def bookings(request):
+    rows = Booking.objects.filter(customer=request.user).select_related("turf__facility").order_by("-start_at", "-pk")
+    return render(request, "customer/bookings.html", {
+        "page": Paginator(rows, 24).get_page(request.GET.get("page")),
+    })
+
+
+@role_required(User.Role.CUSTOMER)
+@require_safe
+@never_cache
+def booking_detail(request, pk):
+    booking = get_object_or_404(Booking.objects.select_related("turf__facility"), customer=request.user, pk=pk)
+    return render(request, "customer/bookings.html", {"booking": booking})
 
 
 @require_safe
 def facility_detail(request, pk):
     facility = get_object_or_404(
-        visible_facilities().prefetch_related(Prefetch("turf_set", queryset=visible_turfs())),
+        eligible_facilities().prefetch_related(Prefetch("turf_set", queryset=visible_turfs())),
         pk=pk,
     )
     return render(request, "customer/catalog_detail.html", {"facility": facility})

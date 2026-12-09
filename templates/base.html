@@ -24,6 +24,7 @@
                 <a href="{% url 'core:home' %}#sports">Sports</a>
                 {% if user.role == "customer" %}
                     <a href="{% url 'customer:turfs' %}">Explore Turfs</a>
+                    <a href="{% url 'customer:bookings' %}">My Bookings</a>
                 {% endif %}
                 <a href="{% url 'core:home' %}#how-it-works">How It Works</a>
             </nav>

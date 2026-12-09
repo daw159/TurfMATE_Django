@@ -1,0 +1,72 @@
+{% load static %}
+{% url 'owner:bookings' as bookings_url %}
+<div class="owner-booking-list">
+    <div class="intro-row booking-list-heading">
+        <div><h2>Manage reservations</h2><p>Review customer requests and manage walk-in, phone, and WhatsApp bookings.</p></div>
+        <a class="btn btn-primary" href="{% url 'owner:booking_manual' %}">Add Booking</a>
+    </div>
+
+    <section class="booking-list-stats" aria-label="Booking statistics">
+        {% for status, label, count in summary %}
+        <a class="panel booking-stat" data-status="{{ status }}" href="{{ bookings_url }}?status={{ status }}">
+            <span>{{ label }}</span><strong>{{ count }}</strong>
+        </a>
+        {% endfor %}
+    </section>
+
+    <section class="panel">
+        <form class="form-grid booking-list-filters" method="get" action="{{ bookings_url }}" aria-label="Filter bookings">
+            {{ filters.status }}
+            {% for field in filters.visible_fields %}
+            <div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+            {% endfor %}
+            <div class="form-actions"><button class="btn btn-primary">Filter</button><a class="btn btn-secondary" href="{{ bookings_url }}">Clear Filters</a></div>
+            {% if filters.status.errors %}<div class="full">{{ filters.status.errors }}</div>{% endif %}
+        </form>
+
+        <nav class="booking-list-tabs" aria-label="Booking status">
+            {% for status, label in status_tabs %}
+            <a href="{{ bookings_url }}{% querystring status=status page=None %}"{% if status == active_status %} aria-current="page"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </nav>
+
+        {% if page.object_list %}
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Owner bookings">
+            <table class="booking-list-table">
+                <thead><tr>
+                    <th scope="col">ID</th><th scope="col">Customer</th><th scope="col">Facility / Turf</th>
+                    <th scope="col">Date / Time (PKT)</th><th scope="col">Source</th><th scope="col">Total</th>
+                    <th scope="col">Status</th><th scope="col">Details</th>
+                </tr></thead>
+                <tbody>{% for row in page %}<tr>
+                    <th scope="row">#{{ row.pk }}</th>
+                    <td><strong>{{ row.customer_name }}</strong><small>{{ row.customer_phone }}</small></td>
+                    <td>{{ row.turf.facility.name }}<small>{{ row.turf.name }}</small></td>
+                    <td class="booking-list-interval">
+                        {% if row.start_at|date:"Y-m-d" == row.end_at|date:"Y-m-d" %}
+                        {{ row.start_at|date:"j M Y" }}<small>{{ row.start_at|date:"H:i" }}–{{ row.end_at|date:"H:i" }}</small>
+                        {% else %}
+                        {{ row.start_at|date:"j M Y, H:i" }}<small>to {{ row.end_at|date:"j M Y, H:i" }}</small>
+                        {% endif %}
+                    </td>
+                    <td>{{ row.get_source_display }}</td>
+                    <td class="booking-list-total">PKR {{ row.total_amount|floatformat:"2g" }}</td>
+                    <td><span class="booking-status" data-status="{{ row.status }}">{{ row.get_status_display }}</span></td>
+                    <td><a class="text-link" href="{% url 'owner:booking_detail' row.pk %}" aria-label="Details for booking {{ row.pk }}">Details <span aria-hidden="true">→</span></a></td>
+                </tr>{% endfor %}</tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            {% if is_filtered %}
+            <p>No bookings match these filters.</p><a class="text-link" href="{{ bookings_url }}">Clear Filters</a>
+            {% else %}
+            <p>No reservations yet.</p><a class="text-link" href="{% url 'owner:booking_manual' %}">Add a booking</a>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% if page.has_other_pages %}<div class="booking-list-pagination">{% include "components/pagination.html" %}</div>{% endif %}
+    </section>
+</div>
+{{ turf_options|json_script:"owner-booking-turfs" }}
+<script src="{% static 'js/owner-booking-filters.js' %}" defer></script>
