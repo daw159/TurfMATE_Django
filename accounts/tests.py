@@ -1,4 +1,4 @@
-﻿from time import time
+from time import time
 from unittest.mock import patch
 
 from django.contrib.auth import SESSION_KEY
@@ -68,8 +68,9 @@ class AccountTests(TestCase):
         for role in User.Role.values:
             with self.subTest(role=role):
                 self.client = Client()
-                portal = reverse(f"{role}:dashboard")
-                self.assertRedirects(self.client.get(portal), f"{self.login_url}?next={portal}")
+                portal = reverse("core:home" if role == User.Role.CUSTOMER else f"{role}:dashboard")
+                if role != User.Role.CUSTOMER:
+                    self.assertRedirects(self.client.get(portal), f"{self.login_url}?next={portal}")
                 user = self.make_user(role)
                 response = self.client.get(self.login_url)
                 self.assertContains(response, 'type="email"')
@@ -79,8 +80,38 @@ class AccountTests(TestCase):
                     self.sign_in(user, next="https://example.test"), portal,
                 )
                 self.assertNotEqual(self.client.session.session_key, old_key)
-                for other in set(User.Role.values) - {role}:
+                for other in set(User.Role.values) - {role, User.Role.CUSTOMER}:
                     self.assertEqual(self.client.get(reverse(f"{other}:dashboard")).status_code, 403)
+
+    def test_customer_home_and_guest_navigation(self):
+        home = reverse("core:home")
+        catalog = reverse("customer:turfs")
+        legacy = reverse("customer:dashboard")
+        guest = self.client.get(home)
+        self.assertContains(guest, f'href="{self.login_url}"')
+        self.assertContains(guest, f'href="{self.register_url}">Register')
+        self.assertContains(guest, "How It Works")
+        self.assertNotContains(guest, f'href="{catalog}">Explore Turfs</a>')
+        self.assertNotContains(guest, f'href="{self.profile_url}"')
+        self.assertEqual(self.client.get(catalog).status_code, 200)
+        self.assertRedirects(self.client.get(legacy), home)
+
+        customer = self.make_user()
+        self.assertRedirects(self.sign_in(customer), home)
+        self.assertRedirects(self.client.get(legacy), home)
+        self.assertRedirects(self.client.get(self.login_url), home)
+        self.assertRedirects(self.client.get(self.register_url), home)
+        page = self.client.get(home)
+        self.assertContains(page, f'href="{catalog}">Explore Turfs</a>')
+        self.assertContains(page, f'href="{self.profile_url}"')
+        self.assertContains(page, f'method="post" action="{self.logout_url}"')
+        for url in (self.register_url, self.login_url, legacy):
+            self.assertNotContains(page, f'href="{url}"')
+
+    def test_customer_password_change_takes_precedence_over_home(self):
+        customer = self.make_user(must_change_password=True)
+        self.assertRedirects(self.sign_in(customer), self.change_url)
+        self.assertRedirects(self.client.get(reverse("customer:dashboard")), self.change_url)
 
     def test_invalid_and_inactive_logins_have_same_error(self):
         active = self.make_user()
@@ -142,7 +173,7 @@ class AccountTests(TestCase):
         self.assertEqual(self.client.get(self.logout_url).status_code, 405)
         for url in (self.logout_url, self.profile_url, self.change_url):
             self.assertEqual(self.client.post(url).status_code, 403)
-        self.client.get(reverse("customer:dashboard"))
+        self.client.get(reverse("core:home"))
         token = self.client.cookies["csrftoken"].value
         self.assertRedirects(
             self.client.post(self.logout_url, {"csrfmiddlewaretoken": token}), reverse("core:home"),
