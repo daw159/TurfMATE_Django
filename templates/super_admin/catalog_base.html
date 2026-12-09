@@ -1,0 +1,11 @@
+{% extends "workspace.html" %}
+{% load static %}
+{% block title %}Facility approvals | TurfMate{% endblock %}
+{% block workspace_heading %}Facility approvals{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/m03/facility-approvals.css' %}">{% endblock %}
+{% block content %}
+<div class="approval-page">
+    {% include "components/catalog_messages.html" %}
+    {% block approvals %}{% endblock %}
+</div>
+{% endblock %}

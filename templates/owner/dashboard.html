@@ -1,0 +1,14 @@
+{% extends "workspace.html" %}
+{% block title %}Owner dashboard | TurfMate{% endblock %}
+{% block content %}
+<div class="intro-row">
+    <div><h2>Welcome back, {{ user.get_short_name }}</h2><p>Overview of your current facilities and turfs.</p></div>
+    <a class="btn btn-primary" href="{% url 'owner:facilities_create' %}">Add facility</a>
+</div>
+<div class="stats-grid">
+    <article class="stat-card"><div class="stat-label">Total facilities</div><div class="stat-number">{{ facility_count }}</div><a href="{% url 'owner:facilities' %}">Manage facilities</a></article>
+    <article class="stat-card"><div class="stat-label">Total turfs</div><div class="stat-number">{{ turf_count }}</div><a href="{% url 'owner:turfs' %}">Manage turfs</a></article>
+    <article class="stat-card"><div class="stat-label">Pending facility approvals</div><div class="stat-number">{{ pending_count }}</div></article>
+    <article class="stat-card"><div class="stat-label">Approved facilities</div><div class="stat-number">{{ approved_count }}</div></article>
+</div>
+{% endblock %}

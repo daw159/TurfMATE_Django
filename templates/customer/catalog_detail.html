@@ -1,0 +1,33 @@
+{% extends "customer/catalog_base.html" %}
+{% load static %}
+{% block browse %}
+<p><a href="{% url 'customer:turfs' %}">Back to turfs</a> · <a href="{% url 'customer:facilities' %}">Browse facilities</a></p>
+{% if turf %}
+<div class="detail">
+    <article class="panel">
+        {% with image=turf.sport|add:".jpg" %}
+        <img class="detail-photo" src="{% if turf.sport == 'other' %}{% static 'images/turf-hero.png' %}{% else %}{% static 'images/'|add:image %}{% endif %}" alt="">
+        {% endwith %}
+        <span class="chip">{{ turf.get_sport_display }}</span>
+        <h1>{{ turf.name }}</h1>
+        <p><a href="{% url 'customer:facility_detail' facility.pk %}">{{ facility.name }}</a></p>
+        <p>{{ facility.address }}{% if facility.city %}, {{ facility.city }}{% endif %}</p>
+    </article>
+    <aside class="panel" aria-label="Turf information">
+        <h2>Hourly price</h2><p>Rs. {{ turf.hourly_price }}</p>
+        {% if turf.capacity %}<p>Capacity {{ turf.capacity }}</p>{% endif %}
+    </aside>
+</div>
+{% else %}
+<article class="panel">
+    <h1>{{ facility.name }}</h1>
+    <p>{{ facility.address }}{% if facility.city %}, {{ facility.city }}{% endif %}</p>
+    {% if facility.phone %}<p>{{ facility.phone }}</p>{% endif %}
+    {% if facility.description %}<p>{{ facility.description }}</p>{% endif %}
+</article>
+<h2>Available turfs</h2>
+<div class="catalog-grid">
+    {% for turf in facility.turf_set.all %}{% include "customer/turf_card.html" %}{% empty %}<p>No available turfs.</p>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

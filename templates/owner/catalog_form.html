@@ -1,0 +1,18 @@
+﻿{% extends "owner/catalog_base.html" %}
+{% block catalog %}
+<section class="panel form-panel">
+    <div class="panel-heading"><h2>{% if editing %}Edit{% else %}Add{% endif %} {% if kind == 'facilities' %}facility{% else %}turf{% endif %}</h2></div>
+    <form class="form-grid" method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+        <div>
+            {{ field.label_tag }}
+            {{ field }}
+            {{ field.errors }}
+        </div>
+        {% endfor %}
+        <div class="full form-actions"><button class="btn btn-primary">Save</button><a class="btn btn-secondary" href="{{ list_url }}">Cancel</a></div>
+    </form>
+</section>
+{% endblock %}

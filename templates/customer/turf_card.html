@@ -1,0 +1,15 @@
+{% load static %}
+<article class="catalog-card">
+    {% with image=turf.sport|add:".jpg" %}
+    <img src="{% if turf.sport == 'other' %}{% static 'images/turf-hero.png' %}{% else %}{% static 'images/'|add:image %}{% endif %}" alt="" loading="lazy">
+    {% endwith %}
+    <div class="pad">
+        <span class="chip">{{ turf.get_sport_display }}</span>
+        <h2>{{ turf.name }}</h2>
+        <p>{{ turf.facility.name }} · {% firstof turf.facility.city turf.facility.address %}</p>
+        <div class="between">
+            <strong>Rs. {{ turf.hourly_price }} / hour</strong>
+            <a class="btn" href="{% url 'customer:turf_detail' turf.pk %}" aria-label="View details for {{ turf.name }}">View details</a>
+        </div>
+    </div>
+</article>

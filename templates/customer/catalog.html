@@ -1,0 +1,32 @@
+{% extends "customer/catalog_base.html" %}
+{% block browse %}
+<div class="heading">
+    <h1>{% if facilities %}Explore facilities{% else %}Available turfs{% endif %}</h1>
+    <p><a href="{% url 'customer:turfs' %}">Browse turfs</a> · <a href="{% url 'customer:facilities' %}">Browse facilities</a></p>
+</div>
+<form class="filters" method="get">
+    <input name="q" aria-label="Search venues" placeholder="Search by name or location" value="{{ query }}" maxlength="100">
+    {% if not facilities %}
+    <select name="sport" aria-label="Sport">
+        <option value="">All sports</option>
+        {% for value, label in sports %}<option value="{{ value }}"{% if sport == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    {% endif %}
+    <button type="submit">Apply filters</button>
+</form>
+<div class="catalog-grid">
+    {% if facilities %}
+        {% for facility in page %}
+        <article class="catalog-card"><div class="pad">
+            <h2>{{ facility.name }}</h2><p>{{ facility.address }}{% if facility.city %}, {{ facility.city }}{% endif %}</p>
+            <a class="btn" href="{% url 'customer:facility_detail' facility.pk %}">View facility</a>
+        </div></article>
+        {% empty %}<p class="panel">No matching facilities found.</p>{% endfor %}
+    {% else %}
+        {% for turf in page %}
+            {% include "customer/turf_card.html" %}
+        {% empty %}<p class="panel">No matching active turfs found.</p>{% endfor %}
+    {% endif %}
+</div>
+{% include "components/pagination.html" %}
+{% endblock %}

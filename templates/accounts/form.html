@@ -1,11 +1,11 @@
-﻿{% extends "base.html" %}
+{% extends layout|default:"base.html" %}
 {% load static %}
 {% block title %}{{ title }} | TurfMate{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{% static 'css/accounts.css' %}">{% endblock %}
 {% block content %}
 <section class="auth-container">
     <div class="auth-card">
-        <h1>{{ title }}</h1>
+        {% if not layout %}<h1>{{ title }}</h1>{% endif %}
         {% for message in messages %}
             <p class="success-box" role="status">{{ message }}</p>
         {% endfor %}
