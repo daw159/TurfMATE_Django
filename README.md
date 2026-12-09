@@ -32,7 +32,7 @@ GRANT ALL ON `turfmate\_django`.* TO 'turfmate_dev'@'127.0.0.1';
 GRANT ALL ON `test\_turfmate\_django`.* TO 'turfmate_dev'@'127.0.0.1';
 ```
 
-Set DB_HOST=127.0.0.1, DB_PORT=3306, DB_NAME=turfmate_django and DB_USER=turfmate_dev in .env. Use a dedicated database separate from PHP. The homepage reuses the PHP stylesheet, hero, sports cards, photos and booking walkthrough. Each application role has its own protected dashboard placeholder.
+Set DB_HOST=127.0.0.1, DB_PORT=3306, DB_NAME=turfmate_django and DB_USER=turfmate_dev in .env. Use a dedicated database separate from PHP. The homepage reuses the PHP stylesheet, hero, sports cards, photos and booking walkthrough. Management roles have protected workspaces. Customers sign in to the main website.
 
 ## Initialize and run
 
@@ -57,3 +57,9 @@ The full test suite requires MySQL and creates a separate test database. Access-
 Use the homepage links to register as a customer or owner, or sign in with an existing email. Profile editing covers name and phone. Password changes require the current password. Accounts flagged for a temporary password must change it before accessing their portal. Sessions expire after 30 minutes of inactivity.
 
 Login accepts up to ten submissions per client IP in each five-minute window. The local development server uses Django's in-memory cache, so counters reset on restart and are per process. Use a shared cache and configure the trusted proxy/client IP boundary before running multiple workers. Test secure cookies over HTTPS outside local DEBUG mode.
+
+## Facilities and turfs
+
+Owners manage facilities and turfs from their navigation. Use the Archived tab to restore a record. Archiving a facility hides its turfs. Restoring the facility leaves individually archived turfs in the Archived tab. A turf keeps its original facility to preserve the links used by historical records.
+
+New facilities and changes to facility name, owner or address require approval. Super Admins use Facility approvals to review, reject or suspend a facility. Customers and visitors can explore the approved, active catalog from the homepage.
