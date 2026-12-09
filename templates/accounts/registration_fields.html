@@ -1,0 +1,27 @@
+<fieldset class="auth-role-group"{% if form.role.errors %} aria-describedby="{{ form.role.auto_id }}_error"{% endif %}>
+    <legend>Register as</legend>
+    <div class="auth-role-grid">
+        {% for choice in form.role %}
+        <label class="auth-role-option" for="{{ choice.id_for_label }}">
+            {{ choice.tag }}
+            <span class="auth-role-card">
+                <span class="auth-action-icon" aria-hidden="true">{% if choice.data.value == "owner" %}▦{% else %}◈{% endif %}</span>
+                <span class="auth-role-copy">
+                    <strong>{{ choice.choice_label }}</strong>
+                    <small>{% if choice.data.value == "owner" %}Manage your facilities{% else %}Explore and book turfs{% endif %}</small>
+                </span>
+                <span class="auth-role-check" aria-hidden="true">✓</span>
+            </span>
+        </label>
+        {% endfor %}
+    </div>
+    {{ form.role.errors }}
+</fieldset>
+<div class="auth-register-grid">
+    {% include "accounts/field.html" with field=form.name %}
+    {% include "accounts/field.html" with field=form.email %}
+    {% include "accounts/field.html" with field=form.phone %}
+    {% include "accounts/field.html" with field=form.password1 password=True %}
+    {% include "accounts/field.html" with field=form.password2 password=True confirmation=True full=True %}
+</div>
+{% include "accounts/password_requirements.html" with password=form.password1 confirmation=form.password2 %}

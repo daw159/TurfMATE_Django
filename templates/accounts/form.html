@@ -1,37 +1,88 @@
 {% extends layout|default:"base.html" %}
 {% load static %}
 {% block title %}{{ title }} | TurfMate{% endblock %}
+{% block body_attributes %} class="accounts-page{% if not layout %} accounts-page--public{% endif %}"{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{% static 'css/accounts.css' %}">{% endblock %}
 {% block content %}
-<section class="auth-container">
-    <div class="auth-card">
-        {% if not layout %}<h1>{{ title }}</h1>{% endif %}
+<section class="auth-container{% if layout %} auth-container--workspace{% endif %}">
+    <div class="auth-card{% if title == 'Create account' %} auth-card--register{% elif title == 'Sign in' %} auth-card--login{% else %} auth-card--account{% endif %}">
+        {% if title == "Sign in" or title == "Create account" %}{% include "accounts/brand.html" %}{% endif %}
+        <header class="auth-heading">
+            {% if title == "Sign in" %}
+                <h1>Welcome back</h1>
+                <p>Sign in to your TurfMate account.</p>
+            {% elif title == "Create account" %}
+                <p class="auth-eyebrow">JOIN THE COMMUNITY</p>
+                <h1>Create your account</h1>
+                <p>Book your next game or manage your sports facility.</p>
+            {% elif title == "Your profile" %}
+                {% if layout %}<h2>Account information</h2>{% else %}<h1>Your profile</h1>{% endif %}
+                <p>View your account and update your contact details.</p>
+            {% elif title == "Change password" %}
+                {% if layout %}<h2>Update your credentials</h2>{% else %}<h1>Change password</h1>{% endif %}
+                <p>Enter your current password and choose a new one.</p>
+            {% endif %}
+        </header>
         {% for message in messages %}
-            <p class="success-box" role="status">{{ message }}</p>
+            <p class="auth-notice auth-notice--success" role="status">{{ message }}</p>
         {% endfor %}
         {% if response_throttled %}
-            <p class="error-box" role="alert">Too many sign-in attempts. Please wait and try again.</p>
+            <p class="auth-notice auth-notice--error" role="alert">Too many sign-in attempts. Please wait and try again.</p>
+        {% endif %}
+        {% if form.non_field_errors %}
+            <div class="auth-notice auth-notice--error" role="alert">{{ form.non_field_errors }}</div>
         {% endif %}
         {% if title == "Your profile" %}
-            <p>{{ user.email }} &middot; {{ user.get_role_display }}</p>
+            {% with display_name=user.name|default:user.email %}
+            <section class="auth-account" aria-label="Account information">
+                <span class="auth-avatar" aria-hidden="true">{{ display_name|first|upper }}</span>
+                <div class="auth-account-copy"><strong>{{ display_name }}</strong><span>{{ user.email }}</span></div>
+                <span class="auth-role-badge">{{ user.get_role_display }}</span>
+            </section>
+            {% endwith %}
         {% endif %}
         {% if user.must_change_password %}
-            <p>Change your temporary password to continue.</p>
+            <p class="auth-notice auth-notice--info" role="status">Change your temporary password to continue.</p>
         {% endif %}
-        <form method="post">
+        <form class="auth-form" method="post">
             {% csrf_token %}
-            {{ form.as_p }}
-            <button class="auth-btn" type="submit">{{ action }}</button>
-        </form>
-        <div class="auth-footer">
-            {% if title == "Sign in" %}
-                <a href="{% url 'accounts:register' %}">Create an account</a>
-            {% elif title == "Create account" %}
-                <a href="{% url 'accounts:login' %}">Sign in</a>
-            {% elif title == "Your profile" %}
-                <a href="{% url 'accounts:password_change' %}">Change password</a>
+            {% if title == "Create account" %}
+                {% include "accounts/registration_fields.html" %}
+            {% elif title == "Sign in" %}
+                {% include "accounts/field.html" with field=form.username %}
+                {% include "accounts/field.html" with field=form.password password=True %}
+            {% elif title == "Change password" %}
+                {% include "accounts/field.html" with field=form.old_password password=True %}
+                {% include "accounts/field.html" with field=form.new_password1 password=True %}
+                {% include "accounts/field.html" with field=form.new_password2 password=True confirmation=True %}
+                {% include "accounts/password_requirements.html" with password=form.new_password1 confirmation=form.new_password2 %}
+            {% else %}
+                {% for field in form %}{% include "accounts/field.html" %}{% endfor %}
             {% endif %}
-        </div>
+            <button class="auth-btn auth-btn--primary{% if title == 'Create account' %} auth-btn--arrow{% endif %}" type="submit">
+                {{ action }}{% if title == "Create account" %}<span aria-hidden="true">→</span>{% endif %}
+            </button>
+        </form>
+        {% if title == "Sign in" %}
+            <div class="auth-footer">
+                <a class="auth-btn auth-btn--secondary" href="{% url 'accounts:register' %}"><span class="auth-add-icon" aria-hidden="true">+</span>Create an account</a>
+                <a class="auth-back" href="{% url 'core:home' %}"><span aria-hidden="true">←</span> Back to homepage</a>
+            </div>
+        {% elif title == "Create account" %}
+            <div class="auth-footer">
+                <p>Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+                <a class="auth-back" href="{% url 'core:home' %}"><span aria-hidden="true">←</span> Back to homepage</a>
+            </div>
+        {% elif title == "Your profile" %}
+            <a class="auth-security-action" href="{% url 'accounts:password_change' %}">
+                <span class="auth-action-icon" aria-hidden="true"><span class="auth-lock"></span></span>
+                <span class="auth-security-copy"><strong>Change password</strong><small>Update the password you use to sign in.</small></span>
+                <span class="auth-chevron" aria-hidden="true">›</span>
+            </a>
+        {% elif title == "Change password" and not user.must_change_password %}
+            <div class="auth-footer"><a class="auth-back" href="{% url 'accounts:profile' %}"><span aria-hidden="true">←</span> Back to profile</a></div>
+        {% endif %}
     </div>
 </section>
+{% if title != "Your profile" %}<script src="{% static 'js/accounts.js' %}" defer></script>{% endif %}
 {% endblock %}

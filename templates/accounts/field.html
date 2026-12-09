@@ -1,0 +1,16 @@
+<div class="auth-field{% if full %} auth-field--full{% endif %}">
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <small>(optional)</small>{% endif %}</label>
+    {% if password %}
+    <div class="auth-password-control">
+        {{ field }}
+        <button class="auth-password-toggle" type="button" aria-controls="{{ field.id_for_label }}"
+                aria-label="Show {{ field.label|lower }}" data-password-label="{{ field.label|lower }}" hidden>Show</button>
+    </div>
+    {% else %}{{ field }}{% endif %}
+    {{ field.errors }}
+    {% if confirmation %}
+        <p class="auth-match" id="{{ field.auto_id }}_helptext" data-password-match aria-live="polite"></p>
+    {% elif field.help_text and not password %}
+        <p class="auth-field-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>
+    {% endif %}
+</div>
