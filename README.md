@@ -63,3 +63,9 @@ Login accepts up to ten submissions per client IP in each five-minute window. Th
 Owners manage facilities and turfs from their navigation. Use the Archived tab to restore a record. Archiving a facility hides its turfs. Restoring the facility leaves individually archived turfs in the Archived tab. A turf keeps its original facility to preserve the links used by historical records.
 
 New facilities and changes to facility name, owner or address require approval. Super Admins use Facility approvals to review, reject or suspend a facility. Customers and visitors can explore the approved, active catalog from the homepage.
+
+## Pricing
+
+Sign in as an owner and select **Pricing** in the workspace. Choose a turf from **Select Turf**. In **Set Pricing Schedule**, customize the suggested slots, set weekday and weekend prices, and mark which days count as weekends. Friday, Saturday, and Sunday are selected on a new draft. Remove any suggested slots you do not want to use. Saving adds the submitted slots as day-specific rules and preserves existing rules. Use **Individual Pricing Rules** below the schedule editor to edit, deactivate, or remove saved rates. Save changes before running a price preview.
+
+For a smoke test with demo data, preview **Cricket One** from Saturday 23:30 to Sunday 00:30 in Asia/Karachi. The total is PKR 2,400.00 with the seeded schedule. Add an active Sunday rule for 01:00–03:00 to verify that the overlap is rejected and the saved schedule is preserved. Run `python manage.py test core.test_pricing owner.tests` in the project virtual environment against MySQL for focused verification. See [the pricing service contract](docs/DATABASE.md#pricing-service-m04).
