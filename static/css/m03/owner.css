@@ -546,7 +546,9 @@ td strong {
 
 .form-grid input,
 .form-grid select,
-.form-grid textarea {
+.form-grid textarea,
+.pricing-table input:not([type=checkbox]),
+.pricing-table select {
     width: 100%;
     border: 1px solid #d6dbe1;
     border-radius: 9px;
@@ -559,7 +561,9 @@ td strong {
 
 .form-grid input:focus,
 .form-grid select:focus,
-.form-grid textarea:focus {
+.form-grid textarea:focus,
+.pricing-table input:focus,
+.pricing-table select:focus {
     border-color: var(--green);
     box-shadow: 0 0 0 3px rgba(33, 110, 72, .11)
 }
@@ -571,6 +575,43 @@ td strong {
 .form-actions {
     display: flex;
     gap: 10px
+}
+
+.pricing-note, [data-pricing-editor] > .form-actions, [data-pricing-editor] > .alert {
+    margin: 16px 24px;
+}
+
+.form-grid.pricing-picker {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+}
+
+.pricing-picker label { margin-bottom: 6px; }
+.pricing-mobile-base { display: none; }
+.pricing-weekend { margin: 16px 24px; padding: 0; border: 0; min-width: 0; }
+.pricing-weekend legend { padding: 0; font-size: 13px; font-weight: 750; }
+.pricing-weekend-days { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 10px 0; }
+.pricing-weekend-days label { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
+.pricing-weekend-days input { accent-color: var(--green); }
+.pricing-weekend .subline { margin: 0; }
+[data-pricing-editor] > .form-actions { flex-wrap: wrap; }
+
+.pricing-table td, .pricing-table th { padding: 8px; }
+.pricing-table td { position: relative; }
+.pricing-table input[type=text] { min-width: 132px; }
+.pricing-table input[type=number] { min-width: 96px; }
+.pricing-table select { min-width: 102px; }
+.pricing-table input[type=date], .pricing-table input[type=time] { min-width: 119px; }
+.pricing-table input[type=checkbox] { accent-color: var(--green); }
+[data-add-pricing-row][hidden] { display: none; }
+
+.pricing-field-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 .text-link {
@@ -605,6 +646,35 @@ td strong {
 }
 
 @media(max-width:680px) {
+    .form-grid.pricing-picker { grid-template-columns: minmax(0, 1fr); }
+    .pricing-mobile-base { display: block; margin: 6px 0 0; }
+    .pricing-slot-table, .pricing-slot-table tbody { display: block; }
+    .pricing-slot-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    .pricing-slot-table tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 12px;
+        padding: 16px;
+        border-top: 1px solid var(--border);
+    }
+    .pricing-slot-table td { padding: 0; border: 0; }
+    .pricing-slot-table td:first-child { grid-column: 1 / -1; }
+    .pricing-slot-table input:not([type=checkbox]) { min-width: 0; }
+    .pricing-slot-table .pricing-field-label {
+        position: static;
+        display: block;
+        width: auto;
+        height: auto;
+        margin-bottom: 4px;
+        clip-path: none;
+        white-space: normal;
+    }
     .app-shell {
         display: block
     }

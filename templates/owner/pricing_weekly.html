@@ -1,0 +1,38 @@
+<section class="panel">
+    <div class="panel-heading"><div>
+        <h2>Set Pricing Schedule</h2>
+        <p>{{ weekly_description }}</p>
+    </div></div>
+    <form method="post" action="{{ editor_url }}" id="weekly-pricing" data-pricing-editor data-max-forms="{{ slots.max_num }}">
+        {% csrf_token %}
+        <input type="hidden" name="revision" value="{{ weekly_revision }}">
+        {{ slots.management_form }}
+        {{ slots.non_form_errors }}
+        {% for error in weekly_errors %}<p class="alert alert-error" role="alert">{{ error }}</p>{% endfor %}
+        <fieldset class="pricing-weekend">
+            <legend>{{ weekend.weekend_days.label }}</legend>
+            <div class="pricing-weekend-days">
+                {% for day in weekend.weekend_days %}{{ day }}{% endfor %}
+            </div>
+            {{ weekend.weekend_days.errors }}
+            <p class="subline">Unchecked days use weekday prices. An end time earlier than the start continues into the next day at the start day's rate.</p>
+        </fieldset>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Weekday and weekend pricing schedule">
+            <table class="pricing-table pricing-slot-table">
+                <thead><tr>
+                    <th scope="col">Time Slot</th><th scope="col">Start</th><th scope="col">End</th>
+                    <th scope="col">Weekday Price (PKR/hr)</th><th scope="col">Weekend Price (PKR/hr)</th>
+                    <th scope="col">Remove</th>
+                </tr></thead>
+                <tbody data-pricing-rows>
+                    {% for form in slots %}{% include "owner/pricing_row.html" with columns=6 %}{% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <template>{% include "owner/pricing_row.html" with form=slots.empty_form columns=6 %}</template>
+        <div class="form-actions">
+            <button type="button" class="btn btn-secondary" data-add-pricing-row hidden>Add Time Slot</button>
+            <button class="btn btn-primary" name="action" value="save_weekly">Save Pricing Schedule</button>
+        </div>
+    </form>
+</section>
