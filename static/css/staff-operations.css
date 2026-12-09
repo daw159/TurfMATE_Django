@@ -59,6 +59,18 @@
 .staff-operations .empty-state, .staff-venue-list { margin: 0; padding: 14px; color: var(--muted); }
 .staff-venue-list { display: grid; gap: 8px; list-style: none; }
 .staff-venue-list small { display: block; }
+.staff-facilities-eyebrow { display: block; margin-bottom: 4px; color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+.staff-facilities-page .staff-facilities-rate { white-space: nowrap; }
+.staff-facilities-page .staff-panel-heading h2 { font-size: 18px; font-weight: 700; }
+.staff-facilities-page .booking-list-table th,
+.staff-facilities-page .booking-list-table td { padding: 10px 12px; text-align: left; }
+.staff-facilities-page .booking-list-table th { color: var(--green-dark); font-size: 14px; font-weight: 700; }
+.staff-facilities-page .booking-list-table td { color: #20352a; font-size: 14px; font-weight: 400; }
+.staff-facilities-page .booking-list-table td strong { font-weight: 400; }
+.staff-facilities-page section:nth-of-type(2) .booking-list-table tbody td:nth-child(2) strong,
+.staff-facilities-page section:nth-of-type(3) .booking-list-table tbody td:nth-child(2) strong { font-weight: 500; }
+.staff-facilities-page tbody tr:hover { background: #f7fbf8; }
+.staff-facilities-page .table-wrap:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
 
 @media (max-width: 760px) {
     .staff-dashboard-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
