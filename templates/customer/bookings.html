@@ -1,0 +1,35 @@
+{% extends "customer/catalog_base.html" %}
+{% load static %}
+{% block title %}My Bookings | TurfMate{% endblock %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/booking.css' %}">{% endblock %}
+{% block browse %}
+{% for message in messages %}<p class="success" role="status">{{ message }}</p>{% endfor %}
+{% if booking %}
+<p><a href="{% url 'customer:bookings' %}">Back to My Bookings</a></p>
+<article class="panel">
+    <h1>Booking #{{ booking.pk }}</h1>
+    {% include "components/booking_summary.html" %}
+</article>
+{% else %}
+<div class="heading"><h1>My Bookings</h1><p>Track your requests and confirmed reservations.</p></div>
+<section class="panel">
+    {% if page.object_list %}
+    <div class="scroll" tabindex="0" role="region" aria-label="My bookings">
+        <table>
+            <thead><tr><th scope="col">Turf / Facility</th><th scope="col">Starts (PKT)</th><th scope="col">Ends (PKT)</th><th scope="col">Duration</th><th scope="col">Total</th><th scope="col">Status</th><th scope="col">Details</th></tr></thead>
+            <tbody>{% for row in page %}<tr>
+                <th scope="row">{{ row.turf.name }}<br><small>{{ row.turf.facility.name }}</small></th>
+                <td>{{ row.start_at|date:"j M Y, H:i" }}</td><td>{{ row.end_at|date:"j M Y, H:i" }}</td>
+                <td>{{ row.duration_minutes }} min</td><td>PKR {{ row.total_amount|floatformat:2 }}</td>
+                <td><span class="booking-status" data-status="{{ row.status }}">{{ row.get_status_display }}</span></td>
+                <td><a href="{% url 'customer:booking_detail' row.pk %}" aria-label="View booking {{ row.pk }}">View</a></td>
+            </tr>{% endfor %}</tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>You have no bookings yet.</p><a class="btn" href="{% url 'customer:turfs' %}">Explore Turfs</a>
+    {% endif %}
+</section>
+{% include "components/pagination.html" %}
+{% endif %}
+{% endblock %}
