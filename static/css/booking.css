@@ -1,0 +1,97 @@
+.booking-detail {
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr);
+    align-items: start;
+}
+
+.booking-venue.panel { padding: 0; }
+.booking-venue .detail-photo { display: block; margin: 0; object-position: left center; }
+.booking-venue-body { padding: 23px; }
+.booking-base-rate, .booking-preview {
+    display: grid;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1px solid #cce7d5;
+    border-radius: 12px;
+    background: #edf7f0;
+    color: #184f35;
+}
+
+.booking-base-rate strong, .booking-preview span { font-size: 17px; font-weight: 750; }
+.booking-special { margin-top: 14px; }
+.booking-special summary { cursor: pointer; font-weight: 700; }
+.booking-special ul { padding-left: 20px; }
+.booking-heading { margin-bottom: 14px; }
+.booking-heading > p { margin: 0; }
+.booking-card [hidden] { display: none; }
+.booking-card input { min-width: 0; }
+
+.booking-methods, .booking-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.booking-methods { margin: 16px 0; }
+.booking-method {
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #d5e1d9;
+    border-radius: 10px;
+    background: #fff;
+    color: #203e31;
+    font: inherit;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.booking-method small { display: block; margin-top: 2px; font-weight: 500; }
+.booking-method[aria-selected=true] { border-color: #1f7048; background: #edf7f0; box-shadow: inset 0 0 0 1px #1f7048; }
+.booking-slot-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+.booking-slot-heading h3 { margin: 0; }
+.booking-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+.booking-legend span, .booking-status {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: #edf0f3;
+    color: #354658;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.booking-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(94px, 1fr)); gap: 7px; }
+.booking-slot {
+    min-height: 48px;
+    padding: 6px 2px;
+    border: 1px solid #dce5df;
+    border-radius: 8px;
+    background: #f3f5f6;
+    color: #4c5860;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 740;
+}
+
+.booking-slot small { display: block; font-size: 11px; font-weight: 600; }
+.booking-slot[data-status=available], .booking-legend [data-status=available], .booking-status[data-status=confirmed] { background: #ecf8ee; color: #155735; }
+.booking-slot[data-status=available] { border-color: #b9debf; cursor: pointer; }
+.booking-slot[data-status=pending], .booking-legend [data-status=pending], .booking-status[data-status=pending] { background: #fff3dc; color: #744707; }
+.booking-slot[data-status=booked], .booking-legend [data-status=booked], .booking-status[data-status=cancelled], .booking-status[data-status=rejected] { background: #fcecea; color: #8f3229; }
+.booking-slot[aria-pressed=true] { border-color: #1d6140; background: #216e48; color: #fff; }
+.booking-slot:focus-visible, .booking-method:focus-visible { outline: 2px solid #216e48; outline-offset: 2px; }
+.booking-card .booking-hint { margin: 10px 0; color: #53635c; font-size: 13px; }
+.booking-card .booking-hint:empty { display: none; }
+.booking-card .booking-preview { margin-top: 16px; }
+.booking-submit { margin-top: 15px; }
+.booking-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin: 0; }
+.booking-summary dt { font-weight: 720; }
+.booking-summary dd { margin: 3px 0 0; overflow-wrap: anywhere; }
+.owner-booking-details { padding: 24px; }
+.owner-booking-details .form-actions { flex-wrap: wrap; margin-top: 20px; }
+
+@media (max-width: 850px) {
+    .booking-detail { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 460px) {
+    .site-header .primary-nav { flex-wrap: wrap; }
+    .site-header .primary-nav a { padding-inline: 8px; }
+    .booking-times { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .booking-venue .detail-photo { height: 220px; }
+    .booking-card.panel, .booking-venue-body { padding: 15px; }
+}

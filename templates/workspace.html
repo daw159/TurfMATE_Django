@@ -25,6 +25,7 @@
                 <a class="nav-link{% if kind == 'facilities' %} active{% endif %}" href="{% url 'owner:facilities' %}">Facilities</a>
                 <a class="nav-link{% if kind == 'turfs' %} active{% endif %}" href="{% url 'owner:turfs' %}">Turfs</a>
                 <a class="nav-link{% if kind == 'pricing' %} active{% endif %}" href="{% url 'owner:pricing' %}">Pricing</a>
+                <a class="nav-link{% if kind == 'bookings' %} active{% endif %}" href="{% url 'owner:bookings' %}">Bookings</a>
             {% elif user.role == "super_admin" %}
                 <a class="nav-link{% if request.resolver_match.namespace == 'super_admin' and request.resolver_match.url_name != 'dashboard' %} active{% endif %}" href="{% url 'super_admin:facilities' %}">Facility approvals</a>
             {% endif %}
