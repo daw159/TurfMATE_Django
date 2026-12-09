@@ -1,0 +1,30 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#173e2e">
+    <meta name="description" content="Explore cricket, football and padel turfs with TurfMate. Find your game and manage bookings in one place.">
+    <title>TurfMate | Find Your Turf. Book Your Game.</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="site-container header-inner">
+            <a href="{% url 'core:home' %}" class="site-brand" aria-label="TurfMate homepage">
+                <span class="brand-mark" aria-hidden="true">T</span>
+                <span>TurfMate</span>
+            </a>
+
+            <nav class="primary-nav" aria-label="Main navigation">
+                <a href="{% url 'core:home' %}#home">Home</a>
+                <a href="{% url 'core:home' %}#sports">Sports</a>
+
+                <a href="{% url 'core:home' %}#how-it-works">How It Works</a>
+            </nav>
+        </div>
+    </header>
+    <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

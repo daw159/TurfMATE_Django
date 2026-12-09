@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<section class="hero" id="home" aria-labelledby="hero-title">
+            <div class="site-container hero-grid">
+                <div class="hero-copy">
+                    <span class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> YOUR GAME STARTS HERE</span>
+                    <h1 id="hero-title">Find Your Turf.<br><span>Book Your Game.</span></h1>
+                    <p>From late-night football to weekend cricket and padel, discover a place to play and make your next match happen.</p>
+                    <div class="hero-actions">
+                        <a href="#sports" class="button button-white">Explore Sports <span aria-hidden="true">→</span></a>
+                        <a href="#how-it-works" class="button button-ghost">How It Works <span aria-hidden="true">↓</span></a>
+                    </div>
+                    <div class="hero-sports" aria-label="Supported sports">
+                        <span>⚽ Football</span><span>🏏 Cricket</span><span>🎾 Padel</span>
+                    </div>
+                </div>
+                <div class="hero-media">
+                    <img src="{% static 'images/cricket.jpg' %}" alt="Cricket ground with a prepared pitch" fetchpriority="high">
+                    <div class="hero-media-tag"><span class="tag-icon" aria-hidden="true">✓</span><div><strong>Ready for game day</strong><small>Explore. Choose. Play.</small></div></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section sports-section" id="sports" aria-labelledby="sports-heading">
+            <div class="site-container">
+                <div class="section-heading">
+                    <span class="eyebrow">CHOOSE YOUR GAME</span>
+                    <h2 id="sports-heading">What are you playing today?</h2>
+                    <p>Whatever the sport, your next match starts here.</p>
+                </div>
+                <div class="sports-grid">
+                    <article class="sport-card">
+                        <img src="{% static 'images/football.jpg' %}" alt="Football turf illuminated for an evening match" loading="lazy">
+                        <div class="sport-card-info"><div><span class="sport-number">01 / FIELD SPORTS</span><h3>Football</h3><p>Find your pitch. Bring your team.</p></div><span class="sport-arrow" aria-hidden="true">↗</span></div>
+                    </article>
+                    <article class="sport-card">
+                        <img src="{% static 'images/cricket.jpg' %}" alt="Cricket pitch and wicket" loading="lazy">
+                        <div class="sport-card-info"><div><span class="sport-number">02 / TEAM SPORTS</span><h3>Cricket</h3><p>Make every over count.</p></div><span class="sport-arrow" aria-hidden="true">↗</span></div>
+                    </article>
+                    <article class="sport-card">
+                        <img src="{% static 'images/padel.jpg' %}" alt="Padel sports court" loading="lazy">
+                        <div class="sport-card-info"><div><span class="sport-number">03 / RACKET SPORTS</span><h3>Padel</h3><p>Get on court and play.</p></div><span class="sport-arrow" aria-hidden="true">↗</span></div>
+                    </article>
+                </div>
+            </div>
+        </section>
+<section class="section how-section" id="how-it-works" aria-labelledby="how-heading">
+            <div class="site-container">
+                <div class="section-heading"><span class="eyebrow">THREE SIMPLE STEPS</span><h2 id="how-heading">From planning to playing.</h2><p>Finding your next game should be the easy part.</p></div>
+                <div class="steps-grid">
+                    <article class="step-card"><span class="step-number">01</span><span class="step-icon" aria-hidden="true">⌕</span><h3>Find your turf</h3><p>Explore available sports facilities and choose your preferred turf.</p></article>
+                    <article class="step-card"><span class="step-number">02</span><span class="step-icon" aria-hidden="true">▦</span><h3>Pick a time</h3><p>Choose a date and playing slot that fits your team's schedule.</p></article>
+                    <article class="step-card"><span class="step-number">03</span><span class="step-icon" aria-hidden="true">✓</span><h3>Request booking</h3><p>Send your request and track its confirmation in My Bookings.</p></article>
+                </div>
+            </div>
+        </section>
+{% endblock %}
