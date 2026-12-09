@@ -1,0 +1,40 @@
+# M01 database contract
+
+PHP reference commit `88f6fc8e54f6d04fc9db7948686e784eb3a52df5`. This review compares committed SQL and application source. Reporting totals have not been reconciled against a running PHP database.
+
+## PHP findings
+
+- In database/schema.sql the booking time check requires end_time > start_time on one date. owner/manual-booking.php rejects overnight bookings. customer/booking_engine.php writes a group, member bookings and links; its conflict check also reads an optional customer_booking_requests table. customer/turf-availability.php reads those requests too. Neither the schema dump nor the three incremental SQL files define those group/request tables.
+- owner/facilities.php and owner/turfs.php update deleted_at, missing from the dump. The facility approval migration adds an independent review state. The staff assignment migration uses CREATE TABLE IF NOT EXISTS with assigned_by, so applying it after the dump cannot add that column to the existing table. The final SQL migration drops operating_hours.
+- includes/auth.php checks session role and account state. staff/_init.php scopes operational access to facility assignments. Retain those checks when the portals land. Django technical admin access is separate from the venue staff role.
+- The owner manual writer locks the turf, quotes the booking and records advances. Staff booking actions update group/member states. A single interval removes status synchronization and segmented report totals. Keep a single turf lock for future availability writers and use decimal pricing across boundaries.
+
+## Agreed policies
+
+Fresh demo records; one booking per interval; contact snapshots for walk-ins; omit group, request and operating-hours tables. PKR with two decimal places. Timezone-aware datetimes, local display in Asia/Karachi. Pending bookings block indefinitely. Authorized owners and assigned staff resolve them in later modules. Reject maintenance overlapping pending or confirmed bookings. Preserve history, archive facilities/turfs, use email login, and require reapproval on name, ownership or address changes. Cancellation/refund eligibility and inventory-expense linking await later module decisions.
+
+## Approved field contract
+
+All entities use bigint auto-generated primary keys. FKs use PROTECT for history. Monetary values use Decimal(10,2). Question marks indicate optional fields. Choice values have database checks. Rules on totals across rows require transactions.
+
+| Entity | Fields and constraints |
+|---|---|
+| User | Unique case-insensitive email, name(100), phone(30, optional), password hash, role customer/owner/staff/super_admin, must_change_password, Django active/staff/superuser flags, date_joined, last_login and standard permissions. |
+| Facility | owner FK, name(150), description optional, address(255), city(100) and phone(30) optional, is_active, approval_status pending/approved/rejected/suspended, reviewer User FK?, reviewed_at?, review_reason optional, deleted_at?, created_at, updated_at. |
+| Turf | facility FK, name(150), sport cricket/football/padel/other, hourly_price >= 0, capacity? > 0, status active/inactive/maintenance, deleted_at?, created_at, updated_at. |
+| PricingRule | turf FK, name(100), weekday? (0 Monday through 6 Sunday, null any day), start_time, end_time, valid_from?, valid_to?, hourly_price >= 0, is_active. Require ordered validity dates. Time range crosses midnight when end < start; reject equal endpoints. Check applicable overlaps under turf lock in M04. |
+| StaffAssignment | facility FK, staff User FK, assigned_by User FK, assigned_at, is_active. Unique facility/staff; reactivate existing pair. |
+| Booking | turf FK, customer User FK?, created_by User FK, customer_name(150), customer_phone(30), start_at, end_at, total_amount >= 0, status pending/confirmed/rejected/completed/cancelled, source online/walk_in/phone/whatsapp, notes optional, created_at, updated_at. Require end > start, customer for online source. Index turf/status/start_at. |
+| InventoryItem | facility FK, name(150), category(100) optional, quantity >= 0, unit(30), reorder_level >= 0, cost_per_unit? >= 0, is_active, created_at, updated_at. |
+| InventoryTransaction | item FK, created_by User FK, kind purchase/usage/adjustment, signed nonzero integer quantity_change, nullable non-negative unit_cost Decimal(10,2) (actual unit cost required for purchases), notes optional, created_at. Positive purchases, negative usage. Lock item when posting. |
+| MaintenanceRecord | turf FK, created_by User FK, description(255), cost >= 0, start_at, end_at?, status planned/in_progress/completed, created_at. An open end blocks indefinitely while active. Require end > start when present; a completed record requires end_at. |
+| Payment | booking FK, recorded_by User FK, amount > 0, method cash/jazzcash/easypaisa/bank_transfer/other, kind received/refunded, paid_at, notes optional. Store positive amount and derive sign from kind. Serialize payments/refunds on booking. |
+| Expense | facility FK, created_by User FK, category(100), description(255) optional, amount >= 0, expense_date, created_at. No automatic stock or maintenance expense. |
+
+Future services share quote(turf, interval), availability(turf, interval) and create_booking(actor, turf, interval, contact, source). Save-time pricing and overlap checks run inside an atomic transaction after locking the turf. Intervals are half-open. Maintenance and booking writers use the same lock. Inventory and payment writers lock their own item or booking. No portal duplicates these operations.
+
+## Pricing, identity and history
+
+Weekdays and validity dates belong to the Asia/Karachi date on which a pricing window starts, including its hours after midnight. No matching rule uses the turf base price. M04 must reject ambiguous overlaps when editing schedules and when quoting inconsistent data. M05 stores the computed total_amount at booking creation. Future pricing changes never recalculate existing bookings.
+
+Email uses an explicitly case-insensitive, accent-sensitive MySQL collation on the unique column. User manager and model saves trim and lowercase the address. Booking/maintenance conflicts, assignment authorization, payment balance limits, stock balance and facility reapproval on material edits need transactional services in their respective modules. Database checks enforce single-row invariants, including positive purchase quantities with a recorded purchase unit cost.

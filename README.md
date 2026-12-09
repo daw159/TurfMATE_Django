@@ -1,0 +1,53 @@
+# TurfMate V2
+
+Server-rendered Django and MySQL for the TurfMate university project. See [PRD.md](PRD.md), [AGENTS.md](AGENTS.md) and the [database contract](docs/DATABASE.md). Run commands from TurfMATE_Django.
+
+## Windows setup
+
+Use Python 3.13 and MySQL 8 with InnoDB. Each developer uses a separate virtual environment and local database.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python -m pip check
+```
+
+For a new checkout, copy .env.example to .env. Keep any existing .env. Generate a local secret with Python's secrets.token_urlsafe(48). Set SECRET_KEY and DB_PASSWORD privately, DEBUG=True for local development, and retain the localhost hosts. The app reads .env with python-dotenv.
+
+## MySQL setup
+
+In administrator PowerShell start the existing server, then log in interactively as a MySQL account with database/user creation privileges.
+
+```powershell
+Start-Service MySQL80
+& 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe' -u root -p
+```
+
+On a fresh installation run the following SQL, substituting a unique local password privately. If the database or account already exists, inspect it before making changes. The second grant permits Django to create and remove its isolated test database. Backslashes escape wildcard underscores in database-level grants.
+
+```sql
+CREATE DATABASE turfmate_django CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE USER 'turfmate_dev'@'127.0.0.1' IDENTIFIED BY '<local password>';
+GRANT ALL ON `turfmate\_django`.* TO 'turfmate_dev'@'127.0.0.1';
+GRANT ALL ON `test\_turfmate\_django`.* TO 'turfmate_dev'@'127.0.0.1';
+```
+
+Set DB_HOST=127.0.0.1, DB_PORT=3306, DB_NAME=turfmate_django and DB_USER=turfmate_dev in .env. Use a dedicated database separate from PHP. The homepage reuses the PHP stylesheet, hero, sports cards, photos and booking walkthrough. Portal URLs are reserved for subsequent modules.
+
+## Initialize and run
+
+From the project directory, run these commands in PowerShell with the local database and test grants configured.
+
+```powershell
+.\.venv\Scripts\python manage.py check
+.\.venv\Scripts\python manage.py migrate
+.\.venv\Scripts\python manage.py seed_demo
+.\.venv\Scripts\python manage.py seed_demo
+.\.venv\Scripts\python manage.py makemigrations --check --dry-run
+.\.venv\Scripts\python manage.py test
+.\.venv\Scripts\python manage.py runserver
+```
+
+Open http://127.0.0.1:8000/. The seed creates customer, owner, staff and super_admin users at the demo.example domain, an approved Lahore facility with two turfs, a Saturday overnight booking, an advance, inventory, a purchase, maintenance and an expense. To enable demo passwords, set DEMO_PASSWORD privately in .env before the first seed. Without it, accounts have unusable passwords. Subsequent runs preserve passwords and existing record values. The application super_admin role does not grant Django technical admin access.
+
+The full test suite requires MySQL and creates a separate test database. Access-denied error 1045 means the configured MySQL account, password or host grant needs attention. Check DB_PASSWORD locally without sharing its value.
