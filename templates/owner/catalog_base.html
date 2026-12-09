@@ -1,0 +1,9 @@
+{% extends "workspace.html" %}
+{% block title %}{{ kind|capfirst }} | TurfMate{% endblock %}
+{% block workspace_heading %}{{ kind|capfirst }}{% endblock %}
+{% block content %}
+{% for message in messages %}
+    <p class="alert alert-{% if message.level == 40 %}error{% else %}success{% endif %}" role="status">{{ message }}</p>
+{% endfor %}
+{% block catalog %}{% endblock %}
+{% endblock %}

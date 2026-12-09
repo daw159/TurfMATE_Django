@@ -1,0 +1,28 @@
+{% extends "super_admin/catalog_base.html" %}
+{% block approvals %}
+<form class="approval-filters" method="get">
+    <label>Search facilities, cities or owners <input name="q" value="{{ query }}" maxlength="100"></label>
+    <label>Approval status
+        <select name="status">
+            <option value="">All statuses</option>
+            {% for value, label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+    </label>
+    <button class="action-button">Apply filters</button>
+</form>
+<section class="approval-list" aria-label="Facilities">
+    {% for facility in page %}
+    <article class="approval-card">
+        <div class="approval-card-heading">
+            <div><h2>{{ facility.name }}</h2><p>{{ facility.address }}{% if facility.city %}, {{ facility.city }}{% endif %}</p></div>
+            <span class="approval-badge {{ facility.approval_status }}">{{ facility.get_approval_status_display }}</span>
+        </div>
+        <p>{{ facility.owner.name }} · {{ facility.owner.email }}</p>
+        <p class="approval-meta">{% if facility.is_active %}Active{% else %}Inactive{% endif %}{% if facility.reviewed_at %} · Reviewed {{ facility.reviewed_at }} by {{ facility.reviewer.name }}{% endif %}</p>
+        {% if facility.review_reason %}<p class="rejection-reason">{{ facility.review_reason }}</p>{% endif %}
+        <div class="approval-actions"><a class="action-button" href="{% url 'super_admin:facility_review' facility.pk %}" aria-label="Review {{ facility.name }}">Review</a></div>
+    </article>
+    {% empty %}<p class="approval-card">No facilities match your filters.</p>{% endfor %}
+</section>
+{% include "components/pagination.html" %}
+{% endblock %}

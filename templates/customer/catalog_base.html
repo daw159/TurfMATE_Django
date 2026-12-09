@@ -1,0 +1,7 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% block title %}Explore venues | TurfMate{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/m03/booking-browse.css' %}">{% endblock %}
+{% block content %}
+<div class="wrap">{% block browse %}{% endblock %}</div>
+{% endblock %}

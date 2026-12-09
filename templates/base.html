@@ -7,10 +7,11 @@
     <meta name="theme-color" content="#173e2e">
     <meta name="description" content="Explore cricket, football and padel turfs with TurfMate. Find your game and manage bookings in one place.">
     <title>{% block title %}TurfMate | Find Your Turf. Book Your Game.{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block site_styles %}<link rel="stylesheet" href="{% static 'css/style.css' %}">{% endblock %}
     {% block styles %}{% endblock %}
 </head>
 <body>
+    {% block site_header %}
     <header class="site-header">
         <div class="site-container header-inner">
             <a href="{% url 'core:home' %}" class="site-brand" aria-label="TurfMate homepage">
@@ -21,13 +22,17 @@
             <nav class="primary-nav" aria-label="Main navigation">
                 <a href="{% url 'core:home' %}#home">Home</a>
                 <a href="{% url 'core:home' %}#sports">Sports</a>
-
+                {% if user.role == "customer" %}
+                    <a href="{% url 'customer:turfs' %}">Explore Turfs</a>
+                {% endif %}
                 <a href="{% url 'core:home' %}#how-it-works">How It Works</a>
             </nav>
             <div class="header-actions">
                 {% if user.is_authenticated %}
                     {% if not user.must_change_password %}
-                        <a href="{% url user.role|add:':dashboard' %}">Dashboard</a>
+                        {% if user.role != "customer" %}
+                            <a href="{% url user.role|add:':dashboard' %}">Dashboard</a>
+                        {% endif %}
                         <a href="{% url 'accounts:profile' %}">Profile</a>
                     {% endif %}
                     <form method="post" action="{% url 'accounts:logout' %}">
@@ -36,11 +41,12 @@
                     </form>
                 {% else %}
                     <a href="{% url 'accounts:login' %}">Sign in</a>
-                    <a class="button button-primary" href="{% url 'accounts:register' %}">Create account</a>
+                    <a class="button button-primary" href="{% url 'accounts:register' %}">Register</a>
                 {% endif %}
             </div>
         </div>
     </header>
-    <main>{% block content %}{% endblock %}</main>
+    {% endblock %}
+    {% block body_main %}<main class="{% block main_class %}{% endblock %}">{% block content %}{% endblock %}</main>{% endblock %}
 </body>
 </html>

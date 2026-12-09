@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+{% block site_styles %}
+    {% if user.role == "owner" %}
+        <link rel="stylesheet" href="{% static 'css/m03/owner.css' %}">
+    {% elif user.role == "super_admin" %}
+        <link rel="stylesheet" href="{% static 'css/m03/super-admin.css' %}">
+    {% else %}
+        <link rel="stylesheet" href="{% static 'css/m03/staff.css' %}">
+    {% endif %}
+{% endblock %}
+{% block site_header %}{% endblock %}
+{% block main_class %}content{% endblock %}
+{% block body_main %}
+<div class="{% if user.role == 'owner' %}app-shell{% elif user.role == 'super_admin' %}app-layout{% else %}app{% endif %}">
+    <aside class="sidebar">
+        <a class="brand" href="{% url user.role|add:':dashboard' %}">
+            <span class="{% if user.role == 'super_admin' %}brand-icon{% else %}brand-mark{% endif %}" aria-hidden="true">T</span>
+            <span class="brand-text">TurfMate <small>{{ user.get_role_display }} workspace</small></span>
+        </a>
+        {% if not user.must_change_password %}
+        <nav class="sidebar-nav" aria-label="{{ user.get_role_display }} navigation">
+            <a class="nav-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}" href="{% url user.role|add:':dashboard' %}">Dashboard</a>
+            {% if user.role == "owner" %}
+                <a class="nav-link{% if kind == 'facilities' %} active{% endif %}" href="{% url 'owner:facilities' %}">Facilities</a>
+                <a class="nav-link{% if kind == 'turfs' %} active{% endif %}" href="{% url 'owner:turfs' %}">Turfs</a>
+            {% elif user.role == "super_admin" %}
+                <a class="nav-link{% if request.resolver_match.namespace == 'super_admin' and request.resolver_match.url_name != 'dashboard' %} active{% endif %}" href="{% url 'super_admin:facilities' %}">Facility approvals</a>
+            {% endif %}
+            <a class="nav-link{% if request.resolver_match.url_name == 'profile' %} active{% endif %}" href="{% url 'accounts:profile' %}">Profile</a>
+        </nav>
+        {% endif %}
+    </aside>
+    <div class="{% if user.role == 'staff' %}main{% else %}main-area{% endif %}">
+        <header class="topbar">
+            <h1>{% block workspace_heading %}{{ title|default:"Dashboard" }}{% endblock %}</h1>
+            <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button class="{% if user.role == 'owner' %}logout{% elif user.role == 'super_admin' %}logout-link{% else %}button{% endif %}" type="submit">Sign out</button>
+            </form>
+        </header>
+        {{ block.super }}
+    </div>
+</div>
+{% endblock %}
