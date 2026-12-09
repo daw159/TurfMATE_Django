@@ -15,6 +15,18 @@ from .forms import AccountPasswordChangeForm, EmailLoginForm, ProfileForm, Regis
 from .models import User
 
 
+def account_layout(user):
+    return "workspace.html" if user.role != User.Role.CUSTOMER else None
+
+
+def signed_in_destination(user):
+    if user.must_change_password:
+        return "accounts:password_change"
+    if user.role == User.Role.CUSTOMER:
+        return "core:home"
+    return f"{user.role}:dashboard"
+
+
 class AccountLoginView(LoginView):
     authentication_form = EmailLoginForm
     template_name = "accounts/form.html"
@@ -22,9 +34,7 @@ class AccountLoginView(LoginView):
     redirect_authenticated_user = True
 
     def get_success_url(self):
-        if self.request.user.must_change_password:
-            return reverse("accounts:password_change")
-        return reverse(f"{self.request.user.role}:dashboard")
+        return reverse(signed_in_destination(self.request.user))
 
     def post(self, request, *args, **kwargs):
         window = 300
@@ -46,7 +56,7 @@ class AccountLoginView(LoginView):
 @never_cache
 def register(request):
     if request.user.is_authenticated:
-        return redirect(f"{request.user.role}:dashboard")
+        return redirect(signed_in_destination(request.user))
     form = RegistrationForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         try:
@@ -76,6 +86,7 @@ def profile(request):
         return redirect("accounts:profile")
     return render(request, "accounts/form.html", {
         "form": form, "title": "Your profile", "action": "Save profile",
+        "layout": account_layout(request.user),
     })
 
 
@@ -84,6 +95,9 @@ class AccountPasswordChangeView(PasswordChangeView):
     template_name = "accounts/form.html"
     extra_context = {"title": "Change password", "action": "Change password"}
     success_url = reverse_lazy("accounts:profile")
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(layout=account_layout(self.request.user), **kwargs)
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -97,4 +111,6 @@ class AccountPasswordChangeView(PasswordChangeView):
 def dashboard(request, role):
     if request.user.role != role:
         return HttpResponseForbidden("You do not have access to this portal.")
-    return render(request, "accounts/dashboard.html")
+    return render(request, "accounts/dashboard.html", {
+        "layout": account_layout(request.user), "title": f"{request.user.get_role_display()} dashboard",
+    })

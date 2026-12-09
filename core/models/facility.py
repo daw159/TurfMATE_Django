@@ -1,5 +1,5 @@
-﻿from django.conf import settings
-from django.db import models
+from django.conf import settings
+from django.db import models, router, transaction
 from django.db.models import F, Q
 
 
@@ -24,6 +24,35 @@ class Facility(models.Model):
     deleted_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        update_fields = kwargs.get("update_fields")
+        identity = {"name", "owner_id", "address"}
+        if self._state.adding:
+            return super().save(*args, **kwargs)
+        if update_fields is not None:
+            written = set(update_fields)
+            if "owner" in written:
+                written.add("owner_id")
+            identity &= written
+        if not identity:
+            return super().save(*args, **kwargs)
+        database = kwargs.get("using") or router.db_for_write(type(self), instance=self)
+        with transaction.atomic(using=database):
+            before = type(self).objects.using(database).select_for_update().values(*identity).get(pk=self.pk)
+            if any(getattr(self, field) != before[field] for field in identity):
+                self.approval_status = self.ApprovalStatus.PENDING
+                self.reviewer_id = None
+                self.reviewed_at = None
+                self.review_reason = ""
+                if update_fields is not None:
+                    kwargs["update_fields"] = set(update_fields) | {
+                        "approval_status", "reviewer", "reviewed_at", "review_reason", "updated_at",
+                    }
+            return super().save(*args, **kwargs)
 
     class Meta:
         constraints = [
