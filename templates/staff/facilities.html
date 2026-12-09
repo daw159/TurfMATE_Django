@@ -1,0 +1,18 @@
+{% extends "workspace.html" %}
+{% load static %}
+{% block body_attributes %} class="staff-portal"{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/staff-operations.css' %}">{% endblock %}
+{% block content %}
+<div class="staff-operations">
+    {% for facility in facilities %}
+    <section class="panel">
+        <div class="staff-panel-heading"><div><h2>{{ facility.name }}</h2><p>{{ facility.address }}{% if facility.city %}, {{ facility.city }}{% endif %}</p></div>
+            <a class="btn btn-secondary" href="{% url 'staff:bookings' %}?facility={{ facility.pk }}">Bookings</a>
+        </div>
+        <ul class="staff-venue-list">{% for turf in facility.turf_set.all %}
+            <li><strong>{{ turf.name }}</strong><small>{{ turf.get_sport_display }}</small></li>
+            {% empty %}<li>No active turfs at this facility.</li>{% endfor %}</ul>
+    </section>
+    {% empty %}<p class="panel empty-state">No facility access. Ask your owner to assign a facility.</p>{% endfor %}
+</div>
+{% endblock %}

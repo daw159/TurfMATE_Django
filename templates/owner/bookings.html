@@ -1,15 +1,18 @@
 {% extends "owner/catalog_base.html" %}
 {% load static %}
+{% block body_attributes %}{% if portal == "staff" %} class="staff-portal"{% endif %}{% endblock %}
 {% block styles %}
 {{ block.super }}
 <link rel="stylesheet" href="{% static 'css/booking.css' %}">
 {% if filters %}<link rel="stylesheet" href="{% static 'css/owner-booking-list.css' %}">{% endif %}
+{% if portal == "staff" %}<link rel="stylesheet" href="{% static 'css/staff-operations.css' %}">{% endif %}
 {% endblock %}
 {% block catalog %}
+{% if portal == "staff" %}<div class="staff-operations">{% endif %}
 {% if manual_form %}
-<div class="intro-row"><div><h2>Add Booking</h2><p>Create a confirmed booking for a walk-in, phone, or WhatsApp request.</p></div><a class="btn btn-secondary" href="{% url 'owner:bookings' %}">Back to Bookings</a></div>
+<div class="intro-row"><div><h2>Add Booking</h2><p>Create a confirmed booking for a walk-in, phone, or WhatsApp request.</p></div><a class="btn btn-secondary" href="{% url portal|add:':bookings' %}">Back to Bookings</a></div>
 <section class="panel form-panel">
-    <form class="form-grid" method="post" data-booking-form data-quote-url="{% url 'owner:booking_quote' %}">
+    <form class="form-grid" method="post" data-booking-form data-quote-url="{% url portal|add:':booking_quote' %}">
         {% csrf_token %}
         {% if manual_form.non_field_errors %}<div class="full" role="alert">{{ manual_form.non_field_errors }}</div>{% endif %}
         {% for field in manual_form %}
@@ -26,11 +29,11 @@
 </section>
 <script src="{% static 'js/booking.js' %}" defer></script>
 {% elif booking %}
-<div class="intro-row"><div><h2>Booking #{{ booking.pk }}</h2></div><a class="btn btn-secondary" href="{% url 'owner:bookings' %}">Back to Bookings</a></div>
+<div class="intro-row"><div><h2>Booking #{{ booking.pk }}</h2></div><a class="btn btn-secondary" href="{% url portal|add:':bookings' %}">Back to Bookings</a></div>
 <section class="panel owner-booking-details">
     {% include "components/booking_summary.html" %}
     {% if actions %}
-    <form class="form-actions" method="post" action="{% url 'owner:booking_status' booking.pk %}">
+    <form class="form-actions" method="post" action="{% url portal|add:':booking_status' booking.pk %}">
         {% csrf_token %}
         {% for action in actions %}
             <button class="btn {% if action == 'confirmed' or action == 'completed' %}btn-primary{% else %}btn-secondary{% endif %}" name="status" value="{{ action }}">
@@ -43,4 +46,5 @@
 {% else %}
 {% include "owner/booking_list.html" %}
 {% endif %}
+{% if portal == "staff" %}</div>{% endif %}
 {% endblock %}

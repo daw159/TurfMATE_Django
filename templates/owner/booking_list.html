@@ -1,9 +1,9 @@
 {% load static %}
-{% url 'owner:bookings' as bookings_url %}
+{% url portal|add:':bookings' as bookings_url %}
 <div class="owner-booking-list">
     <div class="intro-row booking-list-heading">
         <div><h2>Manage reservations</h2><p>Review customer requests and manage walk-in, phone, and WhatsApp bookings.</p></div>
-        <a class="btn btn-primary" href="{% url 'owner:booking_manual' %}">Add Booking</a>
+        <a class="btn btn-primary" href="{% url portal|add:':booking_manual' %}">Add Booking</a>
     </div>
 
     <section class="booking-list-stats" aria-label="Booking statistics">
@@ -35,7 +35,7 @@
             <table class="booking-list-table">
                 <thead><tr>
                     <th scope="col">ID</th><th scope="col">Customer</th><th scope="col">Facility / Turf</th>
-                    <th scope="col">Date / Time (PKT)</th><th scope="col">Source</th><th scope="col">Total</th>
+                    <th scope="col">Date / Time (PKT)</th><th scope="col">Source</th>{% if portal == "owner" %}<th scope="col">Total</th>{% endif %}
                     <th scope="col">Status</th><th scope="col">Details</th>
                 </tr></thead>
                 <tbody>{% for row in page %}<tr>
@@ -50,9 +50,9 @@
                         {% endif %}
                     </td>
                     <td>{{ row.get_source_display }}</td>
-                    <td class="booking-list-total">PKR {{ row.total_amount|floatformat:"2g" }}</td>
+                    {% if portal == "owner" %}<td class="booking-list-total">PKR {{ row.total_amount|floatformat:"2g" }}</td>{% endif %}
                     <td><span class="booking-status" data-status="{{ row.status }}">{{ row.get_status_display }}</span></td>
-                    <td><a class="text-link" href="{% url 'owner:booking_detail' row.pk %}" aria-label="Details for booking {{ row.pk }}">Details <span aria-hidden="true">→</span></a></td>
+                    <td><a class="text-link" href="{% url portal|add:':booking_detail' row.pk %}" aria-label="Details for booking {{ row.pk }}">Details <span aria-hidden="true">→</span></a></td>
                 </tr>{% endfor %}</tbody>
             </table>
         </div>
@@ -61,7 +61,7 @@
             {% if is_filtered %}
             <p>No bookings match these filters.</p><a class="text-link" href="{{ bookings_url }}">Clear Filters</a>
             {% else %}
-            <p>No reservations yet.</p><a class="text-link" href="{% url 'owner:booking_manual' %}">Add a booking</a>
+            <p>No reservations yet.</p><a class="text-link" href="{% url portal|add:':booking_manual' %}">Add a booking</a>
             {% endif %}
         </div>
         {% endif %}
