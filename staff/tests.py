@@ -1,13 +1,14 @@
-from datetime import timedelta
+from datetime import time, timedelta
 from decimal import Decimal
 
 from django.contrib.auth import SESSION_KEY
 from django.core.exceptions import PermissionDenied
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts.models import User
-from core.models import Booking, Facility, StaffAssignment
+from core.models import Booking, Facility, PricingRule, StaffAssignment
 from core.services.booking import change_status, create_booking
 from core.test_booking import book_customer, make_booking_turf, next_saturday
 
@@ -192,3 +193,34 @@ class StaffManagementTests(TestCase):
         status = reverse("staff:booking_status", args=[booking.pk])
         self.assertEqual(self.client.post(status, {"status": "cancelled"}).status_code, 302)
         self.assertEqual(book_customer(self.customer, self.home, self.start, self.end).status, Booking.Status.PENDING)
+
+    def test_facilities_and_pricing_page_is_read_only_and_scoped(self):
+        self.home.status = "maintenance"
+        self.home.capacity = 12
+        self.home.save(update_fields=["status", "capacity"])
+        archived = self.home.facility.turf_set.create(
+            name="Hidden archived turf", sport="football", hourly_price=700, deleted_at=timezone.now(),
+        )
+        for turf, name, weekday, is_active in (
+            (self.home, "Monday late rate", 0, True),
+            (self.home, "Unrestricted rate", None, False),
+            (self.foreign, "Foreign private rate", 6, True),
+            (archived, "Hidden archived rate", 5, True),
+        ):
+            PricingRule.objects.create(
+                turf=turf, name=name, weekday=weekday, start_time=time(22), end_time=time(2),
+                hourly_price=Decimal("2200.00"), valid_from=self.start.date(), is_active=is_active,
+            )
+        url = reverse("staff:facilities")
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_login(self.staff)
+        response = self.client.get(url)
+        for visible in ("Facilities &amp; Pricing", "Assigned Facilities Only", "Read Only", "Maintenance",
+                        "Monday late rate", ">Monday<", ">Every day<", "22:00–02:00", "Ends next day", "2,200.00",
+                        "Inactive", "These are pricing rules, not final booking quotes."):
+            self.assertContains(response, visible)
+        for hidden in ("Foreign private rate", "Hidden archived turf", "Hidden archived rate", reverse("owner:pricing")):
+            self.assertNotContains(response, hidden)
+        self.assertEqual(self.client.post(url).status_code, 405)
+        StaffAssignment.objects.filter(pk=self.grant.pk).update(is_active=False)
+        self.assertNotContains(self.client.get(url), "Monday late rate")

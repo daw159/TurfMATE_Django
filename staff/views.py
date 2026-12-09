@@ -1,8 +1,9 @@
+from calendar import day_name
 from datetime import datetime, time, timedelta
 
 from django import forms
 from django.core.exceptions import ValidationError
-from django.db.models import Count, Prefetch, Q
+from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
@@ -11,7 +12,7 @@ from django.views.decorators.http import require_safe
 
 from accounts.models import User
 from core import operations_views
-from core.models import Booking
+from core.models import Booking, PricingRule, Turf
 from core.permissions import role_required, staff_facilities
 from core.services.booking import BLOCKING_STATUSES, daily_slots, eligible_turfs
 from core.services.pricing import LOCAL_ZONE
@@ -53,10 +54,17 @@ def dashboard(request):
 @require_safe
 @never_cache
 def facilities(request):
-    rows = staff_facilities(request.user).order_by("name", "pk").prefetch_related(
-        Prefetch("turf_set", queryset=eligible_turfs().order_by("name", "pk")),
+    rows = staff_facilities(request.user).order_by("name", "pk")
+    turfs = Turf.objects.filter(facility__in=rows, deleted_at__isnull=True).select_related("facility").order_by(
+        "facility__name", "name", "pk",
     )
-    return render(request, "staff/facilities.html", {"title": "Assigned facilities", "kind": "facilities", "facilities": rows})
+    rules = PricingRule.objects.filter(turf__in=turfs).select_related("turf__facility").order_by(
+        "turf__facility__name", "turf__name", "name", "pk",
+    )
+    return render(request, "staff/facilities.html", {
+        "title": "Facilities & Pricing", "kind": "facilities", "facilities": rows, "turfs": turfs,
+        "rates": [(rule, "Every day" if rule.weekday is None else day_name[rule.weekday]) for rule in rules],
+    })
 
 
 @staff_required
