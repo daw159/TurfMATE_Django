@@ -1,0 +1,78 @@
+{% extends "owner/catalog_base.html" %}
+{% load static %}
+{% block workspace_heading %}Advanced Pricing Rules{% endblock %}
+{% block catalog %}
+<div class="intro-row">
+    <p>Set weekday, weekend, and peak-hour prices for each turf.</p>
+    <a class="btn btn-secondary" href="{% url 'owner:turfs' %}">Back to Turfs</a>
+</div>
+<section class="panel">
+    <div class="panel-heading"><h2>Select Turf</h2></div>
+    {% if turf %}
+    <form class="form-grid pricing-picker" method="get" action="{% url 'owner:pricing' %}">
+        <div>
+            {{ turf_picker.turf.label_tag }}{{ turf_picker.turf }}
+            <p class="subline pricing-mobile-base">Base hourly price PKR {{ turf.hourly_price|floatformat:2 }}</p>
+        </div>
+        <button class="btn btn-secondary">Select Turf</button>
+    </form>
+    {% else %}<p class="empty-state">No current turfs. <a href="{% url 'owner:turfs_create' %}">Add a turf</a></p>{% endif %}
+</section>
+{% if turf %}
+{% url 'owner:pricing_schedule' turf.pk as editor_url %}
+{% include "owner/pricing_weekly.html" %}
+<section class="panel">
+    <div class="panel-heading"><div><h2>Individual Pricing Rules</h2><p>Set day-specific or date-limited rates. Leave either validity date blank to omit that limit.</p></div></div>
+    <form method="post" action="{{ editor_url }}" id="pricing-schedule" data-pricing-editor data-max-forms="{{ schedule.max_num }}">
+        {% csrf_token %}
+        <input type="hidden" name="revision" value="{{ revision }}">
+        {{ schedule.management_form }}
+        {{ schedule.non_form_errors }}
+        {% for error in schedule_errors %}<p class="alert alert-error" role="alert">{{ error }}</p>{% endfor %}
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Individual pricing rules">
+            <table class="pricing-table">
+                <thead><tr>
+                    <th scope="col">Name</th><th scope="col">Start day</th>
+                    <th scope="col">Start time</th><th scope="col">End time</th>
+                    <th scope="col">PKR per hour</th><th scope="col">Valid from</th>
+                    <th scope="col">Valid through</th><th scope="col">Active</th><th scope="col">Remove</th>
+                </tr></thead>
+                <tbody data-pricing-rows>
+                    {% for form in schedule %}{% include "owner/pricing_row.html" %}{% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <template>{% include "owner/pricing_row.html" with form=schedule.empty_form %}</template>
+        <div class="form-actions">
+            <button type="button" class="btn btn-secondary" data-add-pricing-row hidden>Add rule</button>
+            <button class="btn btn-primary" name="action" value="save">Save Individual Rules</button>
+        </div>
+    </form>
+</section>
+<section class="panel">
+    <div class="panel-heading"><div><h2>Preview price</h2><p>Uses the saved schedule and Asia/Karachi time.</p></div></div>
+    <form class="form-grid" method="post" action="{{ editor_url }}">
+        {% csrf_token %}
+        {% if preview.non_field_errors %}<div class="full">{{ preview.non_field_errors }}</div>{% endif %}
+        {% for field in preview %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+        <div class="full form-actions"><button class="btn btn-primary" name="action" value="preview">Calculate preview</button></div>
+    </form>
+    {% if result %}
+    <h3 class="pricing-note" role="status">Total {{ result.currency }} {{ result.total|floatformat:2 }}</h3>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Quote breakdown">
+        <table>
+            <thead><tr><th scope="col">Start</th><th scope="col">End</th><th scope="col">Rate</th><th scope="col">PKR per hour</th><th scope="col">Amount (PKR)</th></tr></thead>
+            <tbody>
+                {% for segment in result.segments %}<tr>
+                    <td>{{ segment.start_at|date:"j M Y, H:i:s" }}</td><td>{{ segment.end_at|date:"j M Y, H:i:s" }}</td>
+                    <td>{{ segment.rule_name|default:"Default hourly price" }}</td>
+                    <td>{{ segment.hourly_price|floatformat:2 }}</td><td>{{ segment.amount|floatformat:2 }}</td>
+                </tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</section>
+<script src="{% static 'js/pricing.js' %}" defer></script>
+{% endif %}
+{% endblock %}

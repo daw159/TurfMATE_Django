@@ -1,0 +1,6 @@
+{% if form.non_field_errors %}<tr><td colspan="{{ columns|default:9 }}">{{ form.non_field_errors }}</td></tr>{% endif %}
+<tr>
+    {% for field in form %}
+    <td><span class="pricing-field-label">{{ field.label_tag }}</span>{{ field }}{{ field.errors }}</td>
+    {% endfor %}
+</tr>
