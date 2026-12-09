@@ -16,15 +16,22 @@ from accounts.models import User
 from core.booking_forms import BookingIntervalForm
 from core.booking_views import booking_quote_response
 from core.models import Booking, Facility, Turf
-from core.permissions import role_required
+from core.permissions import role_required, staff_facilities
 from core.services.booking import create_booking, daily_slots, eligible_facilities, eligible_turfs
 from core.services.pricing import LOCAL_ZONE
 
 from .forms import CustomerBookingForm
 
 
-def visible_turfs():
-    return eligible_turfs().select_related("facility").order_by("name", "pk")
+def visible_facilities(user):
+    return staff_facilities(user) if getattr(user, "role", None) == User.Role.STAFF else eligible_facilities()
+
+
+def visible_turfs(user=None):
+    turfs = eligible_turfs()
+    if getattr(user, "role", None) == User.Role.STAFF:
+        turfs = turfs.filter(facility__in=staff_facilities(user))
+    return turfs.select_related("facility").order_by("name", "pk")
 
 
 @require_safe
@@ -58,7 +65,7 @@ def facilities(request):
 
 @require_safe
 def turf_detail(request, pk):
-    turf = get_object_or_404(visible_turfs(), pk=pk)
+    turf = get_object_or_404(visible_turfs(request.user), pk=pk)
     phone = request.user.phone if request.user.is_authenticated and request.user.role == User.Role.CUSTOMER else ""
     return _render_turf(request, turf, CustomerBookingForm(initial={"customer_phone": phone}))
 
@@ -80,7 +87,7 @@ def _render_turf(request, turf, form):
 @require_safe
 @never_cache
 def turf_availability(request, pk):
-    turf = get_object_or_404(visible_turfs(), pk=pk)
+    turf = get_object_or_404(visible_turfs(request.user), pk=pk)
     try:
         day = forms.DateField(input_formats=["%Y-%m-%d"]).clean(request.GET.get("date"))
         slots = daily_slots(turf, day)
@@ -92,14 +99,14 @@ def turf_availability(request, pk):
 @require_safe
 @never_cache
 def turf_quote(request, pk):
-    turf = get_object_or_404(visible_turfs(), pk=pk)
+    turf = get_object_or_404(visible_turfs(request.user), pk=pk)
     return booking_quote_response(turf, BookingIntervalForm(request.GET))
 
 
 @role_required(User.Role.CUSTOMER)
 @require_POST
 def book(request, pk):
-    turf = get_object_or_404(visible_turfs(), pk=pk)
+    turf = get_object_or_404(visible_turfs(request.user), pk=pk)
     form = CustomerBookingForm(request.POST)
     if form.is_valid():
         try:
@@ -133,7 +140,7 @@ def booking_detail(request, pk):
 @require_safe
 def facility_detail(request, pk):
     facility = get_object_or_404(
-        eligible_facilities().prefetch_related(Prefetch("turf_set", queryset=visible_turfs())),
+        visible_facilities(request.user).prefetch_related(Prefetch("turf_set", queryset=visible_turfs(request.user))),
         pk=pk,
     )
     return render(request, "customer/catalog_detail.html", {"facility": facility})

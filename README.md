@@ -77,3 +77,9 @@ Sign in as a customer and open an eligible turf from **Explore Turfs**. Use **Qu
 Sign in as the turf's owner and open **Bookings**. Filter by turf, dates, or status. Open a pending booking to confirm or reject it. Use **Add Booking** for a walk-in, phone, or WhatsApp reservation. Manual bookings are saved as confirmed. Both paths accept future intervals of 30 minutes to 12 hours in Asia/Karachi.
 
 For a smoke test, book a future slot, confirm it as the owner, and refresh the public availability grid to check that it is booked. Create a second request and reject it to release the slot. Run `python manage.py test core.test_booking customer.tests owner.test_booking` in the project virtual environment against MySQL for focused checks, including the concurrent reservation test.
+
+## Staff
+
+As an owner, open **Staff → Add Staff**, select at least one approved, active facility, and set a temporary password. Share it privately. Staff sign in through the usual sign-in page and change the temporary password before entering their workspace. Use **Edit** to change an employee’s contact details and selected facilities. **Disable access** revokes your grants, and **Enable access** restores your eligible saved grants. Shared accounts keep their contact details and any other owner’s grants.
+
+For a smoke test, sign in as a new staff member, change the temporary password, and open **Bookings**. Create a manual reservation or resolve a pending request at an assigned facility. Disable access as the owner, then refresh the same staff session to verify the facility and its bookings are no longer available.

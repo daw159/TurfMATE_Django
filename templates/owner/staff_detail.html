@@ -1,0 +1,24 @@
+{% extends "owner/catalog_base.html" %}
+{% load static %}
+{% block body_attributes %} class="owner-staff-page"{% endblock %}
+{% block workspace_heading %}Staff details{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/booking.css' %}"><link rel="stylesheet" href="{% static 'css/staff-operations.css' %}">{% endblock %}
+{% block catalog %}
+<section class="panel owner-booking-details team-detail">
+    <div class="intro-row"><div class="team-identity">
+        <span class="team-avatar" aria-hidden="true">{{ member.name|default:member.email|first|upper }}</span>
+        <div><h2>{{ member.name|default:member.email }}</h2><p>{{ member.email }}</p></div>
+    </div>{% include "owner/staff_badge.html" %}</div>
+    <dl class="booking-summary">
+        <div><dt>Phone</dt><dd>{{ member.phone|default:"—" }}</dd></div>
+        <div><dt>Account</dt><dd>{{ member.is_active|yesno:"Active,Inactive" }}</dd></div>
+    </dl>
+    <h3>Assigned facilities</h3>
+    {% include "owner/staff_assignments.html" %}
+    <div class="form-actions">
+        <a class="btn btn-primary" href="{% url 'owner:staff_edit' member.pk %}">Edit Staff</a>
+        {% include "owner/staff_access.html" %}
+        <a class="btn btn-secondary" href="{% url 'owner:staff' %}">Back to Staff</a>
+    </div>
+</section>
+{% endblock %}

@@ -4,21 +4,23 @@ from core.booking_forms import BookingIntervalForm
 from core.models import Booking, Facility, Turf
 from core.services.booking import eligible_turfs, validate_phone
 
-from .forms import PricingTurfChoice
+class QuoteTurfChoice(forms.ModelChoiceField):
+    def label_from_instance(self, turf):
+        return f"{turf.facility.name} — {turf.name} (base: PKR {turf.hourly_price:.2f}/hr)"
 
 
-class OwnerBookingQuoteForm(BookingIntervalForm):
-    turf = PricingTurfChoice(queryset=Turf.objects.none(), empty_label="Select a turf")
+class BookingQuoteForm(BookingIntervalForm):
+    turf = QuoteTurfChoice(queryset=Turf.objects.none(), empty_label="Select a turf")
 
-    def __init__(self, *args, owner, **kwargs):
+    def __init__(self, *args, facilities, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["turf"].queryset = eligible_turfs().filter(facility__owner=owner).select_related("facility").order_by(
+        self.fields["turf"].queryset = eligible_turfs().filter(facility__in=facilities).select_related("facility").order_by(
             "facility__name", "name", "pk",
         )
         self.order_fields(("turf", "customer_name", "customer_phone", "source", "start_at", "end_at", "notes"))
 
 
-class ManualBookingForm(OwnerBookingQuoteForm):
+class ManualBookingForm(BookingQuoteForm):
     customer_name = forms.CharField(label="Customer name", max_length=150)
     customer_phone = forms.CharField(
         label="Contact phone", max_length=30, validators=[validate_phone],
@@ -45,19 +47,19 @@ class BookingFilterForm(forms.Form):
         choices=[("all", "All"), *Booking.Status.choices], initial="all", required=False, widget=forms.HiddenInput,
     )
 
-    def __init__(self, *args, owner, **kwargs):
+    def __init__(self, *args, facilities, **kwargs):
         super().__init__(*args, **kwargs)
         facility_field = self.fields["facility"]
-        facility_field.queryset = Facility.objects.filter(owner=owner).order_by("name", "pk")
-        self.owned_turfs = Turf.objects.filter(facility__owner=owner).select_related("facility").order_by(
+        facility_field.queryset = facilities.order_by("name", "pk")
+        self.scoped_turfs = Turf.objects.filter(facility__in=facilities).select_related("facility").order_by(
             "facility__name", "name", "pk",
         )
         try:
             facility = facility_field.to_python(self["facility"].value())
         except forms.ValidationError:
-            turfs = self.owned_turfs.none()
+            turfs = self.scoped_turfs.none()
         else:
-            turfs = self.owned_turfs.filter(facility=facility) if facility else self.owned_turfs
+            turfs = self.scoped_turfs.filter(facility=facility) if facility else self.scoped_turfs
         self.fields["turf"].queryset = turfs
 
     def clean(self):

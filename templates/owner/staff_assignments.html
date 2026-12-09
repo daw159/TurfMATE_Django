@@ -1,0 +1,5 @@
+<ul class="team-assignments">
+    {% for assignment in member.team_assignments %}
+    <li>{{ assignment.facility.name }}{% if not assignment.is_active %} <small>Disabled</small>{% elif assignment.facility.deleted_at or not assignment.facility.is_active or assignment.facility.approval_status != "approved" %} <small>Unavailable</small>{% endif %}</li>
+    {% endfor %}
+</ul>

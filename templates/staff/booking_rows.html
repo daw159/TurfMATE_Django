@@ -1,0 +1,13 @@
+{% if rows %}
+<div class="table-wrap" tabindex="0" role="region" aria-label="Bookings">
+    <table class="booking-list-table">
+        <thead><tr><th>Customer</th><th>Facility / Turf</th><th>Starts (PKT)</th><th>Status</th></tr></thead>
+        <tbody>{% for row in rows %}<tr>
+            <td><a class="text-link" href="{% url 'staff:booking_detail' row.pk %}">{{ row.customer_name }}</a></td>
+            <td>{{ row.turf.facility.name }}<small>{{ row.turf.name }}</small></td>
+            <td>{{ row.start_at|date:"j M, H:i" }}</td>
+            <td><span class="booking-status" data-status="{{ row.status }}">{{ row.get_status_display }}</span></td>
+        </tr>{% endfor %}</tbody>
+    </table>
+</div>
+{% else %}<p class="empty-state">{{ empty_message }}</p>{% endif %}

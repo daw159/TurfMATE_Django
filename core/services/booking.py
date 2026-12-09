@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from accounts.models import User
 from core.models import Booking, Facility, MaintenanceRecord, Turf
+from core.permissions import operational_facilities, staff_facilities
 
 from .pricing import LOCAL_ZONE, quote
 
@@ -23,9 +24,7 @@ TRANSITIONS = {
 
 
 def eligible_facilities():
-    return Facility.objects.filter(
-        is_active=True, approval_status=Facility.ApprovalStatus.APPROVED, deleted_at__isnull=True,
-    )
+    return operational_facilities()
 
 
 def eligible_turfs():
@@ -133,9 +132,31 @@ def _lock_turf(turf_id):
     return Turf.objects.select_related("facility").select_for_update().get(pk=turf_id)
 
 
+def _lock_operator(actor):
+    if not actor.is_authenticated or not actor.is_active:
+        raise PermissionDenied
+    if actor.role == User.Role.STAFF:
+        # Assignment writers lock this account before changing its grants.
+        actor = User.objects.select_for_update().get(pk=actor.pk)
+        if actor.role != User.Role.STAFF or not actor.is_active or actor.must_change_password:
+            raise PermissionDenied
+    elif actor.role != User.Role.OWNER:
+        raise PermissionDenied
+    return actor
+
+
+def _require_operator_access(actor, turf):
+    if actor.role == User.Role.OWNER:
+        allowed = turf.facility.owner_id == actor.pk
+    else:
+        allowed = staff_facilities(actor).filter(pk=turf.facility_id).exists()
+    if not allowed:
+        raise PermissionDenied
+
+
 @transaction.atomic
 def create_booking(*, actor, turf, start_at, end_at, customer_phone, source, customer_name="", notes=""):
-    """Create a pending customer booking or a confirmed owner's contact snapshot."""
+    """Create a pending customer booking or a confirmed operational booking."""
     if not actor.is_authenticated or not actor.is_active:
         raise PermissionDenied
     if source == Booking.Source.ONLINE:
@@ -145,16 +166,15 @@ def create_booking(*, actor, turf, start_at, end_at, customer_phone, source, cus
         customer_name = actor.name.strip() or actor.email[:150]
         status = Booking.Status.PENDING
     elif source in (Booking.Source.WALK_IN, Booking.Source.PHONE, Booking.Source.WHATSAPP):
-        if actor.role != User.Role.OWNER:
-            raise PermissionDenied
+        actor = _lock_operator(actor)
         customer = None
         status = Booking.Status.CONFIRMED
     else:
         raise ValidationError("Choose a valid booking source.")
 
     turf = _lock_turf(turf.pk)
-    if customer is None and turf.facility.owner_id != actor.pk:
-        raise PermissionDenied
+    if customer is None:
+        _require_operator_access(actor, turf)
     customer_name = customer_name.strip()
     customer_phone = customer_phone.strip()
     if not customer_name or len(customer_name) > 150:
@@ -170,12 +190,10 @@ def create_booking(*, actor, turf, start_at, end_at, customer_phone, source, cus
 
 @transaction.atomic
 def change_status(*, actor, booking, status):
-    """Apply an owner transition under the same turf lock as booking creation."""
-    if not actor.is_authenticated or not actor.is_active or actor.role != User.Role.OWNER:
-        raise PermissionDenied
+    """Apply an authorized transition under the same turf lock as creation."""
+    actor = _lock_operator(actor)
     turf = _lock_turf(booking.turf_id)
-    if turf.facility.owner_id != actor.pk:
-        raise PermissionDenied
+    _require_operator_access(actor, turf)
     booking = Booking.objects.select_for_update().get(pk=booking.pk, turf=turf)
     if status not in TRANSITIONS.get(booking.status, ()):
         raise ValidationError("That action is unavailable for the current booking status.")

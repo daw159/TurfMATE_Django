@@ -1,3 +1,5 @@
+
+
 # M01 database contract
 
 PHP reference commit `88f6fc8e54f6d04fc9db7948686e784eb3a52df5`. This review compares committed SQL and application source. Reporting totals have not been reconciled against a running PHP database.
@@ -53,3 +55,11 @@ Email uses an explicitly case-insensitive, accent-sensitive MySQL collation on t
 - `create_booking(actor=..., turf=..., start_at=..., end_at=..., customer_phone=..., source=..., customer_name=..., notes=...)` locks and rereads the turf and facility before checking access, availability, and the actual price. Online requests use the signed-in customer's identity and are pending. Owners can record walk-in, phone, and WhatsApp contacts as confirmed bookings. All new requests use the PHP duration range of 30 minutes to 12 hours. Both paths accept overnight intervals stored as a single booking.
 - `change_status(actor=..., booking=..., status=...)` locks the turf first, checks facility ownership, and rereads the booking before applying an allowed owner transition. Confirmation rechecks conflicts. Price and contact snapshots remain historical.
 - Pending and confirmed bookings and planned or in-progress maintenance block overlapping intervals. Open-ended active maintenance blocks indefinitely. M08 writers must acquire the turf lock before checking for booking conflicts and saving a maintenance window.
+
+## Staff access (M06)
+
+Owners provision staff with a hashed temporary password and assign approved, active facilities. Edits disable deselected assignments and reactivate existing facility/staff pairs. Access controls change only the current owner’s grants. Staff with a shared account retain their other grants and shared identity. Revoking access preserves the account and booking history.
+
+Staff operations require an active account, a changed temporary password, an active grant issued by the facility’s current owner, and an approved, active, unarchived facility with an active owner. Staff detail, availability, and quote routes check grants on each request. The public browse lists show the same venue cards to every visitor. Grant changes and staff booking writes lock the staff account first. Booking writes then use the M05 turf lock and recheck access before writing.
+
+Assigned staff can preview prices, create confirmed manual reservations, and apply the M05 status transitions. The staff portal shows operational counts and booking details. Historical booking totals, owner reports, and payments stay in their respective authorized portals.

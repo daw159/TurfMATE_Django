@@ -4,7 +4,7 @@
     <div><dt>Starts (PKT)</dt><dd>{{ booking.start_at|date:"D, j M Y · H:i" }}</dd></div>
     <div><dt>Ends (PKT)</dt><dd>{{ booking.end_at|date:"D, j M Y · H:i" }}</dd></div>
     <div><dt>Duration</dt><dd>{{ booking.duration_minutes }} min</dd></div>
-    <div><dt>Total</dt><dd>PKR {{ booking.total_amount|floatformat:2 }}</dd></div>
+    {% if user.role != "staff" %}<div><dt>Total</dt><dd>PKR {{ booking.total_amount|floatformat:2 }}</dd></div>{% endif %}
     <div><dt>Status</dt><dd><span class="booking-status" data-status="{{ booking.status }}">{{ booking.get_status_display }}</span></dd></div>
     <div><dt>Source</dt><dd>{{ booking.get_source_display }}</dd></div>
     <div><dt>Customer</dt><dd>{{ booking.customer_name }}</dd></div>
