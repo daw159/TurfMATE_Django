@@ -209,3 +209,47 @@ class AccountTests(TestCase):
             self.assertEqual(Client().post(self.login_url, REMOTE_ADDR="198.51.100.3").status_code, 200)
             clock.return_value = 3300
             self.assertEqual(Client().post(self.login_url).status_code, 200)
+
+    def test_account_forms_render_native_controls_and_preserve_field_feedback(self):
+        login_page = self.client.get(self.login_url)
+        self.assertContains(login_page, 'aria-controls="id_password"')
+        self.assertContains(login_page, "Create an account")
+        registration = self.client.get(self.register_url)
+        self.assertContains(registration, 'name="role"', count=2)
+        self.assertContains(registration, 'value="customer"')
+        self.assertContains(registration, 'value="owner"')
+        self.assertNotContains(registration, 'value="staff"')
+        self.assertNotContains(registration, 'value="super_admin"')
+        self.assertContains(registration, 'id="id_password1_helptext"')
+        self.assertContains(registration, 'id="id_password2_helptext"')
+        self.assertContains(registration, 'data-password-check="server"', count=2)
+
+        invalid = self.client.post(self.register_url, {**self.registration, "role": "owner", "password2": "Different"})
+        self.assertContains(invalid, 'id="id_password2_error"')
+        self.assertContains(invalid, 'aria-invalid="true"')
+        self.assertEqual(invalid.context["form"]["role"].value(), "owner")
+        self.assertNotContains(invalid, self.password)
+        self.assertFalse(User.objects.exists())
+
+    @override_settings(AUTH_PASSWORD_VALIDATORS=[{
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 14},
+    }])
+    def test_password_requirements_use_the_configured_validator(self):
+        self.assertContains(self.client.get(self.register_url), 'data-min-length="14"')
+        self.client.force_login(self.make_user())
+        self.assertContains(self.client.get(self.change_url), 'data-min-length="14"')
+
+    def test_profile_and_password_controls_are_available_for_every_role(self):
+        for role in User.Role:
+            with self.subTest(role=role):
+                user = self.make_user(role)
+                self.client.force_login(user)
+                profile = self.client.get(self.profile_url)
+                self.assertContains(profile, f'class="auth-role-badge">{role.label}</span>')
+                self.assertContains(profile, user.email)
+                self.assertContains(profile, f'href="{self.change_url}"')
+                password_page = self.client.get(self.change_url)
+                for field in ("old_password", "new_password1", "new_password2"):
+                    self.assertContains(password_page, f'aria-controls="id_{field}"')
+                self.assertContains(password_page, "Back to profile")
