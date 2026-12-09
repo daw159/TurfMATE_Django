@@ -1,23 +1,36 @@
 {% extends "customer/catalog_base.html" %}
 {% load static %}
+{% block styles %}{{ block.super }}{% if turf %}<link rel="stylesheet" href="{% static 'css/booking.css' %}">{% endif %}{% endblock %}
 {% block browse %}
 <p><a href="{% url 'customer:turfs' %}">Back to turfs</a> · <a href="{% url 'customer:facilities' %}">Browse facilities</a></p>
 {% if turf %}
-<div class="detail">
-    <article class="panel">
+<div class="detail booking-detail">
+    <article class="panel booking-venue">
         {% with image=turf.sport|add:".jpg" %}
         <img class="detail-photo" src="{% if turf.sport == 'other' %}{% static 'images/turf-hero.png' %}{% else %}{% static 'images/'|add:image %}{% endif %}" alt="">
         {% endwith %}
-        <span class="chip">{{ turf.get_sport_display }}</span>
-        <h1>{{ turf.name }}</h1>
-        <p><a href="{% url 'customer:facility_detail' facility.pk %}">{{ facility.name }}</a></p>
-        <p>{{ facility.address }}{% if facility.city %}, {{ facility.city }}{% endif %}</p>
+        <div class="booking-venue-body">
+            <span class="chip">{{ turf.get_sport_display }}</span>
+            <h1>{{ turf.name }}</h1>
+            <p><a href="{% url 'customer:facility_detail' facility.pk %}">{{ facility.name }}</a></p>
+            <p>{{ facility.address }}{% if facility.city %}, {{ facility.city }}{% endif %}</p>
+            {% if facility.description %}<p>{{ facility.description }}</p>{% endif %}
+            {% if turf.capacity %}<p>Capacity {{ turf.capacity }}</p>{% endif %}
+            <div class="booking-base-rate"><small>Standard hourly rate</small><strong>PKR {{ turf.hourly_price|floatformat:2 }} / hour</strong></div>
+            {% if special_rates %}
+            <details class="booking-special">
+                <summary>Special rates</summary>
+                <ul>{% for rate, day in special_rates %}
+                    <li>{{ rate.name }} · {{ day }} · {{ rate.start_time|time:"H:i" }}–{{ rate.end_time|time:"H:i" }} · PKR {{ rate.hourly_price|floatformat:2 }}/hr</li>
+                {% endfor %}</ul>
+                <p class="muted">Rates depend on the selected day, time, and any validity dates.</p>
+            </details>
+            {% endif %}
+        </div>
     </article>
-    <aside class="panel" aria-label="Turf information">
-        <h2>Hourly price</h2><p>Rs. {{ turf.hourly_price }}</p>
-        {% if turf.capacity %}<p>Capacity {{ turf.capacity }}</p>{% endif %}
-    </aside>
+    {% include "customer/booking_form.html" %}
 </div>
+<script src="{% static 'js/booking.js' %}" defer></script>
 {% else %}
 <article class="panel">
     <h1>{{ facility.name }}</h1>

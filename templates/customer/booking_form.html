@@ -1,0 +1,50 @@
+<section class="panel booking-card" aria-labelledby="booking-heading">
+    <div class="booking-heading">
+        <h2 id="booking-heading">Book this Turf</h2>
+        <p>Choose your time and see the price before booking.</p>
+    </div>
+    <form id="booking-form" method="post" action="{% url 'customer:book' turf.pk %}" data-booking-form
+          data-slots-url="{% url 'customer:turf_availability' turf.pk %}" data-quote-url="{% url 'customer:turf_quote' turf.pk %}">
+        {% csrf_token %}
+        {% if booking_form.non_field_errors %}<div class="alert" role="alert">{{ booking_form.non_field_errors }}</div>{% endif %}
+        <div data-booking-date-row hidden>
+            <label for="booking-date">Booking date</label>
+            <input id="booking-date" type="date" min="{{ booking_date }}" value="{{ booking_date }}">
+        </div>
+        <div class="booking-methods" role="tablist" aria-label="Booking method" data-booking-tabs hidden>
+            <button type="button" class="booking-method" id="quick-tab" role="tab" aria-controls="quick-panel" aria-selected="false">
+                Quick Booking <small>Select consecutive hourly slots</small>
+            </button>
+            <button type="button" class="booking-method" id="custom-tab" role="tab" aria-controls="custom-panel" aria-selected="true">
+                Custom Booking <small>Choose your dates and times</small>
+            </button>
+        </div>
+        <section id="quick-panel" role="tabpanel" aria-labelledby="quick-tab" hidden>
+            <div class="booking-slot-heading">
+                <h3>Available Time Slots</h3>
+                <div class="booking-legend"><span data-status="available">Available</span><span data-status="pending">Pending</span><span data-status="booked">Booked</span></div>
+            </div>
+            <div id="booking-slots" class="booking-slots" aria-label="Hourly slots"></div>
+            <p id="booking-slot-message" class="booking-hint" role="status"></p>
+            <p class="booking-hint">Select an hour, then another to extend the booking. Use Custom Booking for overnight or partial-hour bookings.</p>
+        </section>
+        <section id="custom-panel" role="tabpanel" aria-labelledby="custom-tab">
+            <div class="booking-times">
+                <div>{{ booking_form.start_at.label_tag }}{{ booking_form.start_at }}{{ booking_form.start_at.errors }}</div>
+                <div>{{ booking_form.end_at.label_tag }}{{ booking_form.end_at }}{{ booking_form.end_at.errors }}</div>
+            </div>
+            <p class="booking-hint">For overnight bookings, select the following date for the end time.</p>
+        </section>
+        <div class="booking-preview" aria-live="polite">
+            <span data-quote-text>Choose a date and time to see the exact price.</span>
+            <small data-booking-duration></small>
+        </div>
+        {% if user.role == "customer" %}
+            {{ booking_form.customer_phone.label_tag }}{{ booking_form.customer_phone }}{{ booking_form.customer_phone.errors }}
+            <button class="btn wide booking-submit" type="submit" data-book-submit>Book Now</button>
+            <p class="booking-hint">Your reservation will be pending until the owner confirms it.</p>
+        {% elif not user.is_authenticated %}
+            <a class="btn wide booking-submit" href="{% url 'accounts:login' %}?next={% url 'customer:turf_detail' turf.pk %}">Sign in to book</a>
+        {% endif %}
+    </form>
+</section>
