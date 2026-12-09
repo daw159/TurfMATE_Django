@@ -1,0 +1,5 @@
+{% if member.is_active and member.has_access %}
+<span class="booking-status" data-status="confirmed">Active</span>
+{% else %}
+<span class="booking-status">Inactive</span>
+{% endif %}

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import booking_views, views
+from . import booking_views, staff_views, views
 
 app_name = "owner"
 urlpatterns = [
@@ -20,4 +20,9 @@ urlpatterns = [
     path("bookings/quote/", booking_views.manual_quote, name="booking_quote"),
     path("bookings/<int:pk>/", booking_views.detail, name="booking_detail"),
     path("bookings/<int:pk>/status/", booking_views.status, name="booking_status"),
+    path("staff/", staff_views.team, name="staff"),
+    path("staff/new/", staff_views.edit, name="staff_create"),
+    path("staff/<int:pk>/", staff_views.detail, name="staff_detail"),
+    path("staff/<int:pk>/edit/", staff_views.edit, name="staff_edit"),
+    path("staff/<int:pk>/access/", staff_views.access, name="staff_access"),
 ]

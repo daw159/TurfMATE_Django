@@ -1,0 +1,63 @@
+{% extends "owner/catalog_base.html" %}
+{% load static %}
+{% block body_attributes %} class="owner-staff-page"{% endblock %}
+{% block title %}Staff Management | TurfMate{% endblock %}
+{% block workspace_heading %}Staff Management{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/booking.css' %}">
+<link rel="stylesheet" href="{% static 'css/owner-booking-list.css' %}">
+<link rel="stylesheet" href="{% static 'css/staff-operations.css' %}">
+{% endblock %}
+{% block catalog %}
+{% url 'owner:staff' as team_url %}
+<div class="owner-booking-list team-list">
+    <div class="intro-row booking-list-heading">
+        <div><h2>Manage your team</h2><p>Create staff accounts and control access to your facilities.</p></div>
+        <a class="btn btn-primary" href="{% url 'owner:staff_create' %}"><span aria-hidden="true">+</span> Add Staff</a>
+    </div>
+    <section class="booking-list-stats" aria-label="Staff statistics">
+        {% for status, label, count in stats %}
+        <a class="panel booking-stat" href="{{ team_url }}?status={{ status }}"><span>{{ label }}</span><strong>{{ count }}</strong></a>
+        {% endfor %}
+    </section>
+    <section class="panel">
+        <form class="form-grid booking-list-filters" method="get" action="{{ team_url }}" aria-label="Filter staff">
+            {{ filters.status }}
+            {% for field in filters.visible_fields %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+            <div class="form-actions"><button class="btn btn-primary">Filter</button><a class="btn btn-secondary" href="{{ team_url }}">Clear Filters</a></div>
+            {% if filters.status.errors %}<div class="full">{{ filters.status.errors }}</div>{% endif %}
+        </form>
+        <nav class="booking-list-tabs" aria-label="Staff status">
+            {% for status, label in filters.fields.status.choices %}
+            <a href="{{ team_url }}{% querystring status=status page=None %}"{% if status == selected_status %} aria-current="page"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </nav>
+        {% if page.object_list %}
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Team members">
+            <table class="booking-list-table">
+                <thead><tr><th>Staff member</th><th>Phone</th><th>Assigned facilities</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>{% for member in page %}
+                <tr>
+                    <td><div class="team-identity"><span class="team-avatar" aria-hidden="true">{{ member.name|default:member.email|first|upper }}</span><div><strong>{{ member.name|default:member.email }}</strong><small>{{ member.email }}</small></div></div></td>
+                    <td>{{ member.phone|default:"—" }}</td>
+                    <td>{% include "owner/staff_assignments.html" %}</td>
+                    <td>{% include "owner/staff_badge.html" %}</td>
+                    <td><div class="team-actions">
+                        <a class="btn btn-small btn-secondary" href="{% url 'owner:staff_detail' member.pk %}">View</a>
+                        <a class="btn btn-small btn-secondary" href="{% url 'owner:staff_edit' member.pk %}">Edit</a>
+                        {% include "owner/staff_access.html" %}
+                    </div></td>
+                </tr>
+                {% endfor %}</tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            {% if request.GET.q or request.GET.facility or selected_status != "all" %}<p>No staff match these filters.</p><a class="text-link" href="{{ team_url }}">Clear Filters</a>
+            {% else %}<p>No staff members yet.</p><a class="text-link" href="{% url 'owner:staff_create' %}">Add your first staff member</a>{% endif %}
+        </div>
+        {% endif %}
+        {% if page.has_other_pages %}<div class="booking-list-pagination">{% include "components/pagination.html" %}</div>{% endif %}
+    </section>
+</div>
+{% endblock %}

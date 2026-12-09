@@ -1,0 +1,11 @@
+{% if member.is_active %}
+<form method="post" action="{% url 'owner:staff_access' member.pk %}"
+      onsubmit="return window.confirm('{% if member.has_access %}Disable this staff member’s access to your facilities?{% else %}Enable this staff member’s access to all eligible facilities assigned by you?{% endif %}')">
+    {% csrf_token %}
+    {% if member.has_access %}
+    <button class="btn btn-small btn-secondary" name="action" value="disable">Disable access</button>
+    {% else %}
+    <button class="btn btn-small btn-secondary" name="action" value="enable">Enable access</button>
+    {% endif %}
+</form>
+{% endif %}

@@ -1,0 +1,41 @@
+{% extends "owner/catalog_base.html" %}
+{% load static %}
+{% block body_attributes %} class="owner-staff-page"{% endblock %}
+{% block workspace_heading %}{% if member %}Edit Staff{% else %}Add Staff{% endif %}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/accounts.css' %}"><link rel="stylesheet" href="{% static 'css/staff-operations.css' %}">{% endblock %}
+{% block catalog %}
+<section class="auth-container auth-container--workspace">
+    <div class="auth-card auth-card--register">
+        <header class="auth-heading">
+            <h2>{% if member %}Staff information{% else %}Create a staff account{% endif %}</h2>
+            <p>{% if shared %}This account serves more than one owner. Set its facility access for your team.{% elif member %}Update contact details and facility access.{% else %}Assign approved facilities and set a temporary password. Staff change it at first sign-in.{% endif %}</p>
+        </header>
+        {% if form.non_field_errors %}<div class="auth-notice auth-notice--error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <form class="auth-form" method="post">
+            {% csrf_token %}
+            <div class="auth-register-grid">
+                {% include "accounts/field.html" with field=form.name %}
+                {% include "accounts/field.html" with field=form.email %}
+                {% include "accounts/field.html" with field=form.phone %}
+                {% if not member %}
+                    {% include "accounts/field.html" with field=form.password1 password=True %}
+                    {% include "accounts/field.html" with field=form.password2 password=True confirmation=True full=True %}
+                {% endif %}
+            </div>
+            <fieldset class="auth-role-group">
+                <legend>Facility access</legend>
+                {% if form.fields.facilities.queryset %}
+                <div class="staff-facility-choices">{{ form.facilities }}</div>
+                {% else %}<p class="auth-field-help">Approve and activate a facility before assigning staff to it.</p>{% endif %}
+                {{ form.facilities.errors }}
+            </fieldset>
+            {% if not member %}{% include "accounts/password_requirements.html" with password=form.password1 confirmation=form.password2 %}{% endif %}
+            <div class="staff-form-actions">
+                <button class="auth-btn auth-btn--primary" type="submit"{% if not member and not form.fields.facilities.queryset %} disabled{% endif %}>{% if member %}Save Staff{% else %}Create Staff Account{% endif %}</button>
+                <a class="auth-btn auth-btn--secondary" href="{% if member %}{% url 'owner:staff_detail' member.pk %}{% else %}{% url 'owner:staff' %}{% endif %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% if not member %}<script src="{% static 'js/accounts.js' %}" defer></script>{% endif %}
+{% endblock %}
