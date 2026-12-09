@@ -1,0 +1,6 @@
+Django==5.2.20
+mysqlclient==2.3.2
+python-dotenv==1.2.2
+asgiref==3.13.0
+sqlparse==0.6.1
+tzdata==2026.6
