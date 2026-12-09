@@ -29,7 +29,7 @@
             {% elif user.role == "super_admin" %}
                 <a class="nav-link{% if request.resolver_match.namespace == 'super_admin' and request.resolver_match.url_name != 'dashboard' %} active{% endif %}" href="{% url 'super_admin:facilities' %}">Facility approvals</a>
             {% endif %}
-            <a class="nav-link{% if request.resolver_match.url_name == 'profile' %} active{% endif %}" href="{% url 'accounts:profile' %}">Profile</a>
+            <a class="nav-link account-profile-link{% if request.resolver_match.url_name == 'profile' %} active{% endif %}"{% if request.resolver_match.url_name == 'profile' %} aria-current="page"{% endif %} href="{% url 'accounts:profile' %}">Profile</a>
         </nav>
         {% endif %}
     </aside>

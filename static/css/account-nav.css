@@ -1,0 +1,28 @@
+.header-actions .button, .sidebar .account-profile-link {
+    transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s;
+}
+
+.header-actions .button:hover { transform: none; }
+.header-actions .account-action {
+    border-color: #b6d9c2;
+    background: #eef8f1;
+    color: #195a3a;
+}
+
+.header-actions .account-action:hover,
+.header-actions .account-action[aria-current=page] {
+    border-color: #75ad8b;
+    background: #e0f1e6;
+    color: #174d34;
+}
+
+.header-actions .button-primary[aria-current=page] { box-shadow: inset 0 0 0 2px #ffffff75; }
+.header-actions .button:focus-visible { outline: 2px solid #216e48; outline-offset: 3px; }
+.sidebar .account-profile-link { border: 1px solid #6eaa89; color: #e5f5e9; background: #ffffff0c; }
+.sidebar .account-profile-link:hover,
+.sidebar .account-profile-link[aria-current=page] { border-color: #a8d6ba; background: #32634c; color: #fff; }
+.sidebar .account-profile-link:focus-visible { outline: 2px solid #c6efcf; outline-offset: -2px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .header-actions .button, .sidebar .account-profile-link { transition: none; }
+}

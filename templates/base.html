@@ -8,9 +8,10 @@
     <meta name="description" content="Explore cricket, football and padel turfs with TurfMate. Find your game and manage bookings in one place.">
     <title>{% block title %}TurfMate | Find Your Turf. Book Your Game.{% endblock %}</title>
     {% block site_styles %}<link rel="stylesheet" href="{% static 'css/style.css' %}">{% endblock %}
+    <link rel="stylesheet" href="{% static 'css/account-nav.css' %}">
     {% block styles %}{% endblock %}
 </head>
-<body>
+<body{% block body_attributes %}{% endblock %}>
     {% block site_header %}
     <header class="site-header">
         <div class="site-container header-inner">
@@ -34,15 +35,15 @@
                         {% if user.role != "customer" %}
                             <a href="{% url user.role|add:':dashboard' %}">Dashboard</a>
                         {% endif %}
-                        <a href="{% url 'accounts:profile' %}">Profile</a>
+                        <a class="button account-action"{% if request.resolver_match.url_name == 'profile' %} aria-current="page"{% endif %} href="{% url 'accounts:profile' %}">Profile</a>
                     {% endif %}
                     <form method="post" action="{% url 'accounts:logout' %}">
                         {% csrf_token %}
                         <button class="button button-primary" type="submit">Sign out</button>
                     </form>
                 {% else %}
-                    <a href="{% url 'accounts:login' %}">Sign in</a>
-                    <a class="button button-primary" href="{% url 'accounts:register' %}">Register</a>
+                    <a class="button account-action"{% if request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %} href="{% url 'accounts:login' %}">Sign in</a>
+                    <a class="button button-primary"{% if request.resolver_match.url_name == 'register' %} aria-current="page"{% endif %} href="{% url 'accounts:register' %}">Register</a>
                 {% endif %}
             </div>
         </div>
