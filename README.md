@@ -32,7 +32,7 @@ GRANT ALL ON `turfmate\_django`.* TO 'turfmate_dev'@'127.0.0.1';
 GRANT ALL ON `test\_turfmate\_django`.* TO 'turfmate_dev'@'127.0.0.1';
 ```
 
-Set DB_HOST=127.0.0.1, DB_PORT=3306, DB_NAME=turfmate_django and DB_USER=turfmate_dev in .env. Use a dedicated database separate from PHP. The homepage reuses the PHP stylesheet, hero, sports cards, photos and booking walkthrough. Portal URLs are reserved for subsequent modules.
+Set DB_HOST=127.0.0.1, DB_PORT=3306, DB_NAME=turfmate_django and DB_USER=turfmate_dev in .env. Use a dedicated database separate from PHP. The homepage reuses the PHP stylesheet, hero, sports cards, photos and booking walkthrough. Each application role has its own protected dashboard placeholder.
 
 ## Initialize and run
 
@@ -51,3 +51,9 @@ From the project directory, run these commands in PowerShell with the local data
 Open http://127.0.0.1:8000/. The seed creates customer, owner, staff and super_admin users at the demo.example domain, an approved Lahore facility with two turfs, a Saturday overnight booking, an advance, inventory, a purchase, maintenance and an expense. To enable demo passwords, set DEMO_PASSWORD privately in .env before the first seed. Without it, accounts have unusable passwords. Subsequent runs preserve passwords and existing record values. The application super_admin role does not grant Django technical admin access.
 
 The full test suite requires MySQL and creates a separate test database. Access-denied error 1045 means the configured MySQL account, password or host grant needs attention. Check DB_PASSWORD locally without sharing its value.
+
+## Accounts
+
+Use the homepage links to register as a customer or owner, or sign in with an existing email. Profile editing covers name and phone. Password changes require the current password. Accounts flagged for a temporary password must change it before accessing their portal. Sessions expire after 30 minutes of inactivity.
+
+Login accepts up to ten submissions per client IP in each five-minute window. The local development server uses Django's in-memory cache, so counters reset on restart and are per process. Use a shared cache and configure the trusted proxy/client IP boundary before running multiple workers. Test secure cookies over HTTPS outside local DEBUG mode.

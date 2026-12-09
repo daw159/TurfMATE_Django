@@ -1,0 +1,50 @@
+﻿/* Card, controls and colors adapted from the PHP auth.css. */
+.auth-container {
+    display: grid;
+    justify-items: center;
+    padding: clamp(24px, 6vw, 64px) 15px;
+    background: #f5f6f8;
+}
+
+.auth-card {
+    width: min(100%, 460px);
+    padding: clamp(20px, 5vw, 35px);
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px #0000000d;
+    overflow-wrap: anywhere;
+}
+
+.auth-card h1 { color: #216e48; margin-bottom: 16px; font-size: 1.65rem; }
+.auth-card form p, .auth-card > p { margin-bottom: 16px; }
+.auth-card label { display: block; font-size: .875rem; font-weight: 600; }
+.auth-card input, .auth-card select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #819087;
+    border-radius: 8px;
+    font: inherit;
+}
+.auth-card input:focus-visible, .auth-card select:focus-visible {
+    outline: 2px solid #216e48;
+    outline-offset: 2px;
+}
+.auth-card .helptext { font-size: .875rem; }
+.auth-card ul { padding-inline-start: 1.25rem; }
+.auth-card .errorlist, .auth-card .error-box { color: #b91c1c; }
+.auth-card .success-box { color: #216e48; background: #f0f7f3; padding: 12px; }
+.auth-btn {
+    width: 100%;
+    padding: 13px;
+    background: #216e48;
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.auth-btn:hover { background: #195a3a; }
+.auth-footer { text-align: center; margin-top: 20px; }
+.auth-footer a { color: #216e48; text-decoration: underline; }
