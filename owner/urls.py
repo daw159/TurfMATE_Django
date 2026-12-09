@@ -13,4 +13,6 @@ urlpatterns = [
     path("turfs/new/", views.edit, {"kind": "turfs"}, name="turfs_create"),
     path("turfs/<int:pk>/edit/", views.edit, {"kind": "turfs"}, name="turfs_edit"),
     path("turfs/<int:pk>/archive/", views.archive, {"kind": "turfs"}, name="turfs_archive"),
+    path("pricing/", views.pricing, name="pricing"),
+    path("pricing/<int:pk>/", views.pricing, name="pricing_schedule"),
 ]

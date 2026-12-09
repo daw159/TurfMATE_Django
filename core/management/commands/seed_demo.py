@@ -11,6 +11,7 @@ from core.models import (
     Booking, Expense, Facility, InventoryItem, InventoryTransaction, MaintenanceRecord,
     Payment, PricingRule, StaffAssignment, Turf,
 )
+from core.services.pricing import replace_schedule
 
 
 class Command(BaseCommand):
@@ -41,18 +42,18 @@ class Command(BaseCommand):
                       "approval_status": "approved", "reviewer": users[User.Role.SUPER_ADMIN],
                       "reviewed_at": start - timedelta(days=5)},
         )
-        turf, _ = Turf.objects.get_or_create(
+        turf, turf_created = Turf.objects.get_or_create(
             facility=facility, name="Cricket One",
             defaults={"sport": "cricket", "hourly_price": Decimal("2000.00")},
         )
         Turf.objects.get_or_create(facility=facility, name="Football One",
                                    defaults={"sport": "football", "hourly_price": Decimal("2500.00")})
         StaffAssignment.objects.get_or_create(facility=facility, staff=staff, defaults={"assigned_by": owner})
-        PricingRule.objects.get_or_create(
-            turf=turf, name="Saturday night",
-            defaults={"weekday": 5, "start_time": time(22), "end_time": time(2),
-                      "hourly_price": Decimal("2400.00")},
-        )
+        if turf_created:
+            replace_schedule(turf, [PricingRule(
+                name="Saturday night", weekday=5, start_time=time(22), end_time=time(2),
+                hourly_price=Decimal("2400.00"),
+            )])
         booking, _ = Booking.objects.get_or_create(
             turf=turf, start_at=start, customer=customer,
             defaults={"end_at": end, "customer_name": customer.name, "customer_phone": "00000000000",
