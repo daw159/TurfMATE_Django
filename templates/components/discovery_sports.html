@@ -1,0 +1,20 @@
+{% load static %}
+<section class="section discovery-sports" id="sports" aria-labelledby="sports-heading">
+    <div class="site-container">
+        <div class="section-heading">
+            <span class="eyebrow">Explore by sport</span>
+            <h2 id="sports-heading">What are you playing today?</h2>
+            <p>Browse turfs for your favourite sport.</p>
+        </div>
+        <div class="sports-grid">
+            {% for sport, label, icon, description in featured_sports %}
+                {% with photo=sport|add:".jpg" %}
+                <a class="sport-card" href="{% url 'customer:turfs' %}?sport={{ sport }}">
+                    {% if not compact %}<div class="sport-photo"><img src="{% static 'images/'|add:photo %}" alt="" loading="lazy"></div>{% endif %}
+                    <div class="sport-card-info"><span class="discovery-icon" aria-hidden="true">{{ icon }}</span><div><h3>{{ label }}</h3><p>{{ description }}</p></div><span class="sport-arrow" aria-hidden="true">→</span></div>
+                </a>
+                {% endwith %}
+            {% endfor %}
+        </div>
+    </div>
+</section>

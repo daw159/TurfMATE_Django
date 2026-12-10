@@ -28,7 +28,7 @@
                     <a href="{% url 'customer:turfs' %}"{% if request.resolver_match.namespace == 'customer' and request.resolver_match.url_name != 'bookings' and request.resolver_match.url_name != 'booking_detail' %} aria-current="location"{% endif %}>Explore Turfs</a>
                     <a href="{% url 'customer:bookings' %}"{% if request.resolver_match.url_name == 'bookings' or request.resolver_match.url_name == 'booking_detail' %} aria-current="location"{% endif %}>My Bookings</a>
                 {% else %}
-                    <a href="{% url 'core:home' %}#home">Home</a>
+                    <a href="{% url 'core:home' %}#home"{% if request.resolver_match.view_name == 'core:home' %} aria-current="page"{% endif %}>Home</a>
                     <a href="{% url 'core:home' %}#sports">Sports</a>
                     <a href="{% url 'core:home' %}#how-it-works">How It Works</a>
                 {% endif %}
