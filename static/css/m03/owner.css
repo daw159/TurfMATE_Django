@@ -11,6 +11,8 @@
     --shadow: 0 3px 18px rgba(17, 24, 39, .045)
 }
 
+.catalog-view-tabs { margin-block: 16px 20px; }
+
 * {
     box-sizing: border-box
 }

@@ -4,7 +4,7 @@
     <div><h2>Manage {{ kind }}</h2></div>
     <a class="btn btn-primary" href="{{ create_url }}">Add {% if kind == 'facilities' %}facility{% else %}turf{% endif %}</a>
 </div>
-<div class="form-actions">
+<div class="form-actions catalog-view-tabs">
     <a class="btn {% if not archived %}btn-primary{% else %}btn-secondary{% endif %}"{% if not archived %} aria-current="page"{% endif %} href="?">Current</a>
     <a class="btn {% if archived %}btn-primary{% else %}btn-secondary{% endif %}"{% if archived %} aria-current="page"{% endif %} href="?view=archived">Archived</a>
 </div>
