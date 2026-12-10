@@ -1,0 +1,97 @@
+{% extends "workspace.html" %}
+{% load static %}
+{% block title %}{{ title }} | TurfMate{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/reports.css' %}">{% endblock %}
+{% block content %}
+<div class="rp-page">
+    <nav class="rp-tabs" aria-label="Report sections">
+        {% for key, label in tabs.items %}
+        <a href="{% url 'owner:report_section' key %}{% querystring turf=None status=None type=None page=None %}"{% if section == key %} class="active" aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
+
+    <form class="rp-filters" method="get">
+        {% if section == "export" %}
+        <div><label for="report-type">Report type</label>
+            <select name="type" id="report-type">
+                {% for key, label in exports.items %}<option value="{{ key }}"{% if key == export_kind %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        {% for field in form %}
+        <div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+        {% endfor %}
+        <div class="rp-filter-actions">
+            <button type="submit">{% if section == "export" %}Preview report{% else %}Apply filters{% endif %}</button>
+            <a href="{% url 'owner:report_section' section %}">Reset</a>
+        </div>
+        {% if form.non_field_errors %}<div class="rp-form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    </form>
+
+    {% if valid %}
+    <div class="rp-period-note">
+        <span>Reporting dates <strong>{{ start|date:"j M Y" }} – {{ end|date:"j M Y" }}</strong> (PKT)</span>
+        {% if download_url %}
+        <div class="rp-filter-actions">
+            <a href="{{ download_url }}">Download CSV</a>
+            <a href="{{ pdf_url }}">Download PDF</a>
+        </div>
+        {% endif %}
+    </div>
+    {% if facility_label %}<p class="rp-footnote">Facility scope · {{ facility_label }}</p>{% endif %}
+    {% if note and section == "export" %}<p class="rp-notice">{{ note }}</p>{% endif %}
+    {% if turf and section == "financial" %}
+        <p class="rp-notice">Booking and payment figures cover {{ turf.name }}. Expenses cover all of {{ turf.facility.name }}. The cash comparison uses those figures.</p>
+    {% endif %}
+    {% if money or stats %}
+    <section class="rp-metrics" aria-label="Report highlights">
+        {% for label, value in money %}
+            <article class="rp-metric"><span class="rp-metric-title">{{ label }}</span><strong{% if value < 0 %} class="rp-loss"{% endif %}>PKR {{ value|floatformat:"2g" }}</strong></article>
+        {% endfor %}
+        {% for label, value in stats %}
+            <article class="rp-metric"><span class="rp-metric-title">{{ label }}</span><strong>{{ value|floatformat:"-2g" }}</strong></article>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if trend_chart %}
+    <div class="rp-trend-layout{% if status_chart %} rp-trend-with-status{% endif %}">
+        {% include "components/report_line_chart.html" with chart=trend_chart %}
+        {% if status_chart %}
+        <section class="rp-panel">
+            <div class="rp-panel-head"><h3>{{ status_chart.0 }}</h3></div>
+            <div class="rp-status-ring" style="background: {{ status_chart.1 }}" aria-hidden="true"><strong>{{ status_chart.2 }}</strong></div>
+            <ul class="rp-series">
+                {% for label, value, color in status_chart.3 %}<li><span style="--series-color: {{ color }}"></span>{{ label }} <strong>{{ value }}</strong></li>{% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% for heading, group in charts %}
+    <section class="rp-panel">
+        <div class="rp-panel-head"><h3>{{ heading }}</h3></div>
+        <div class="rp-chart-grid">{% for chart in group %}{% include "components/report_chart.html" %}{% endfor %}</div>
+    </section>
+    {% endfor %}
+    {% if statement_totals %}
+    <section class="rp-metrics" aria-label="Statement totals">
+        {% for label, value in statement_totals %}
+        <article class="rp-metric"><span class="rp-metric-title">{{ label }}</span><strong>{{ value }}</strong></article>
+        {% endfor %}
+    </section>
+    {% endif %}
+    {% for report in tables %}{% include "components/report_table.html" with page=None %}{% endfor %}
+    {% if details %}
+    <nav class="rp-tabs" aria-label="Financial statement details">
+        {% for key, label in details.items %}
+        <a href="{% querystring detail=key page=None %}"{% if current_detail == key %} class="active" aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
+    {% endif %}
+    {% include "components/report_table.html" with report=main_table %}
+    {% if note and section != "export" %}<p class="rp-notice">{{ note }}</p>{% endif %}
+    {% endif %}
+</div>
+<script defer src="{% static 'js/report-filters.js' %}"></script>
+{% endblock %}

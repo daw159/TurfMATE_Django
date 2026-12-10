@@ -1,0 +1,16 @@
+{% with heading=report.0 columns=report.1 rows=report.2 %}
+<section class="rp-panel">
+    <div class="rp-panel-head"><h3>{{ heading }}</h3></div>
+    {% if rows %}
+    <div class="rp-table-scroll" role="region" aria-label="{{ heading }}" tabindex="0">
+        <table class="rp-table">
+            <thead><tr>{% for column in columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead>
+            <tbody>{% for row in rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="rp-empty">No records match these filters.</p>
+    {% endif %}
+    {% if page %}{% include "components/pagination.html" %}{% endif %}
+</section>
+{% endwith %}

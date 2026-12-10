@@ -11,4 +11,28 @@
     <article class="stat-card"><div class="stat-label">Pending facility approvals</div><div class="stat-number">{{ pending_count }}</div></article>
     <article class="stat-card"><div class="stat-label">Approved facilities</div><div class="stat-number">{{ approved_count }}</div></article>
 </div>
+<div class="intro-row">
+    <div><h2>Booking activity</h2><p>Reservations across your current facilities.</p></div>
+    <a class="btn btn-primary" href="{% url 'owner:reports' %}">View reports</a>
+</div>
+<div class="stats-grid">
+    {% for label, count in booking_counts %}
+    <article class="stat-card"><div class="stat-label">{{ label }}</div><div class="stat-number">{{ count }}</div></article>
+    {% endfor %}
+    <article class="stat-card"><div class="stat-label">Confirmed and completed value</div><div class="stat-number">PKR {{ booking_value|floatformat:"2g" }}</div></article>
+</div>
+<section class="panel">
+    <div class="panel-heading"><div><h2>Recent bookings</h2></div></div>
+    {% if recent_bookings %}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Recent bookings">
+        <table>
+            <thead><tr><th scope="col">Customer</th><th scope="col">Facility / Turf</th><th scope="col">Start (PKT)</th><th scope="col">Status</th></tr></thead>
+            <tbody>{% for booking in recent_bookings %}
+                <tr><td><a href="{% url 'owner:booking_detail' booking.pk %}">{{ booking.customer_name }}</a></td>
+                    <td>{{ booking.turf.facility.name }} / {{ booking.turf.name }}</td><td>{{ booking.start_at|date:"j M Y, H:i" }}</td><td>{{ booking.get_status_display }}</td></tr>
+            {% endfor %}</tbody>
+        </table>
+    </div>
+    {% else %}<p>No bookings yet.</p>{% endif %}
+</section>
 {% endblock %}

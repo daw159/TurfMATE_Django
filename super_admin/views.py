@@ -1,15 +1,21 @@
+from datetime import timedelta
+
 from django import forms
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
 from accounts.models import User
-from core.models import Facility
+from core.models import Booking, Facility
 from core.permissions import role_required
+from core.report_forms import ReportDatesForm
+from core.services.finance import ZERO
+from core.services.reporting import breakdown, chart, in_period, trend, trend_periods
 
 
 Status = Facility.ApprovalStatus
@@ -19,6 +25,74 @@ DECISIONS = {
     Status.REJECTED: (Status.APPROVED,),
     Status.SUSPENDED: (Status.APPROVED, Status.REJECTED),
 }
+
+
+@role_required(User.Role.SUPER_ADMIN)
+@require_safe
+@never_cache
+def dashboard(request):
+    users = User.objects.all()
+    roles = dict(breakdown(users, "role", User.Role.choices))
+    facilities = Facility.objects.filter(deleted_at__isnull=True)
+    counts = facilities.aggregate(total=Count("pk"), pending=Count("pk", filter=Q(approval_status=Status.PENDING)))
+    bookings = Booking.objects.all()
+    booking_counts = bookings.aggregate(total=Count("pk"), pending=Count("pk", filter=Q(status=Booking.Status.PENDING)))
+    end = timezone.localdate()
+    start = end - timedelta(days=6)
+    recent_facilities = facilities.select_related("owner").order_by("-created_at", "-pk")[:7]
+    recent_bookings = bookings.select_related("turf__facility").order_by("-created_at", "-pk")[:7]
+    return render(request, "super_admin/reports.html", {
+        "title": "Super Admin dashboard", "dashboard": True,
+        "stats": [("Owners", roles[User.Role.OWNER.label]), ("Customers", roles[User.Role.CUSTOMER.label]),
+                  ("Staff", roles[User.Role.STAFF.label]), ("Facilities", counts["total"]),
+                  ("Pending facility approvals", counts["pending"]), ("Bookings", booking_counts["total"]),
+                  ("Pending bookings", booking_counts["pending"])],
+        "tables": [
+            ("Recent facilities", ("Facility", "Owner", "Approval status"),
+             [(row.name, row.owner.name, row.get_approval_status_display()) for row in recent_facilities]),
+            ("Recent bookings", ("Booking", "Facility", "Turf", "Status"),
+             [(row.pk, row.turf.facility.name, row.turf.name, row.get_status_display()) for row in recent_bookings]),
+        ],
+        "charts": [chart("Registrations", trend(in_period(users, "date_joined", start, end), "date_joined",
+                                               list(trend_periods(start, end))))],
+    })
+
+
+@role_required(User.Role.SUPER_ADMIN)
+@require_safe
+@never_cache
+def reports(request):
+    data = request.GET.copy()
+    start_default, end_default = ReportDatesForm().default_dates(timezone.localdate())
+    data.setdefault("start", start_default.isoformat())
+    data.setdefault("end", end_default.isoformat())
+    form = ReportDatesForm(data)
+    context = {"title": "Platform Reports", "form": form}
+    template = "super_admin/reports.html"
+    if not form.is_valid():
+        return render(request, template, context, status=400)
+
+    start, end = form.cleaned_data["start"], form.cleaned_data["end"]
+    bookings = in_period(Booking.objects.all(), "created_at", start, end)
+    users = in_period(User.objects.all(), "date_joined", start, end)
+    facilities = in_period(Facility.objects.filter(deleted_at__isnull=True), "created_at", start, end)
+    status_counts = breakdown(bookings, "status", Booking.Status.choices)
+    roles = breakdown(users, "role", User.Role.choices)
+    approvals = breakdown(facilities, "approval_status", Facility.ApprovalStatus.choices)
+    completed = bookings.filter(status=Booking.Status.COMPLETED).aggregate(total=Sum("total_amount", default=ZERO))
+    recent_start = max(start, end - timedelta(days=13))
+    periods = list(trend_periods(recent_start, end))
+    context.update(valid=True, start=start, end=end, completed=completed["total"],
+                   stats=[("Bookings created", sum(count for _, count in status_counts)),
+                          ("New customers", dict(roles)[User.Role.CUSTOMER.label]),
+                          ("New owners", dict(roles)[User.Role.OWNER.label]),
+                          ("New facilities", sum(count for _, count in approvals))],
+                   tables=[("Booking statuses", ("Status", "Count"), status_counts),
+                           ("New user registrations", ("Role", "Count"), roles),
+                           ("Facility approval statuses", ("Approval status", "Count"), approvals)],
+                   charts=[chart("Bookings", trend(in_period(bookings, "created_at", recent_start, end), "created_at", periods)),
+                           chart("Registrations", trend(in_period(users, "date_joined", recent_start, end), "date_joined", periods))])
+    return render(request, template, context)
 
 
 class ReviewForm(forms.Form):

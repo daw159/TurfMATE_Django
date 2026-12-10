@@ -1,7 +1,7 @@
 {% extends "customer/catalog_base.html" %}
 {% load static %}
 {% block title %}My Bookings | TurfMate{% endblock %}
-{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/booking.css' %}">{% endblock %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/booking.css' %}"><link rel="stylesheet" href="{% static 'css/reports.css' %}">{% endblock %}
 {% block browse %}
 {% for message in messages %}<p class="success" role="status">{{ message }}</p>{% endfor %}
 {% if booking %}
@@ -12,6 +12,9 @@
 </article>
 {% else %}
 <div class="heading"><h1>My Bookings</h1><p>Track your requests and confirmed reservations.</p></div>
+<section class="report-kpis personal-booking-stats" aria-label="My booking activity">
+    {% for label, count in booking_counts %}<div class="report-kpi"><span>{{ label }}</span><strong>{{ count }}</strong></div>{% endfor %}
+</section>
 <section class="panel">
     {% if page.object_list %}
     <div class="scroll" tabindex="0" role="region" aria-label="My bookings">

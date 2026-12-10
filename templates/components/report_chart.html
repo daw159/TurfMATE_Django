@@ -1,0 +1,18 @@
+{% load l10n %}
+<div class="rp-chart">
+    <h4>{{ chart.0 }}</h4>
+    {% if chart.1 %}
+    <div class="report-chart" role="region" aria-label="{{ chart.0 }}" tabindex="0">
+        {% for label, amount, height in chart.1 %}
+        <div class="report-column">
+            <strong>{% if chart.2 %}{{ amount|floatformat:2 }}{% else %}{{ amount }}{% endif %}</strong>
+            <div class="bar-wrap" aria-hidden="true"><div class="bar{% if amount < 0 %} bar-negative{% endif %}" style="height: {{ height|unlocalize }}%"></div></div>
+            <span>{{ label }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% if chart.2 %}<p class="rp-footnote">Amounts in {{ chart.2 }}</p>{% endif %}
+    {% else %}
+        <p class="rp-empty">No records match these filters.</p>
+    {% endif %}
+</div>

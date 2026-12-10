@@ -41,6 +41,11 @@ def _payment_sums(amount, kind):
     }
 
 
+def payment_net():
+    sums = _payment_sums("amount", "kind")
+    return sums["received"] - sums["refunded"]
+
+
 def with_payment_balances(bookings):
     return bookings.annotate(
         **_payment_sums("payment__amount", "payment__kind"),

@@ -1,0 +1,38 @@
+{% extends "workspace.html" %}
+{% load static %}
+{% block title %}{{ title }} | TurfMate{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/reports.css' %}">{% endblock %}
+{% block content %}
+<div class="rp-page">
+    {% if dashboard %}
+    <div class="rp-heading"><p>Welcome back, {{ user.get_short_name }}.</p><a class="report-button" href="{% url 'super_admin:reports' %}">Platform reports</a></div>
+    {% else %}
+    <form class="rp-filters" method="get">
+        {% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+        <div class="rp-filter-actions"><button type="submit">Apply filters</button><a href="{% url 'super_admin:reports' %}">Reset</a></div>
+        {% if form.non_field_errors %}<div class="rp-form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    </form>
+    {% endif %}
+    {% if valid or dashboard %}
+    {% if valid %}
+    <p class="rp-period-note"><span>Records created <strong>{{ start|date:"j M Y" }} – {{ end|date:"j M Y" }}</strong> (PKT)</span></p>
+    {% endif %}
+    <section class="report-kpis" aria-label="Report highlights">
+        {% for label, value in stats %}<div class="report-kpi"><span>{{ label }}</span><strong>{{ value }}</strong></div>{% endfor %}
+        {% if valid %}
+        <div class="report-kpi"><span>Completed booking value (PKR)</span><strong>{{ completed|floatformat:"2g" }}</strong></div>
+        {% endif %}
+    </section>
+    {% if valid %}
+    <p class="rp-footnote">Completed booking value sums reservation prices. Collections and platform revenue have separate accounting.</p>
+    {% endif %}
+    <div class="report-grid">
+        {% for report in tables %}{% include "components/report_table.html" %}{% endfor %}
+    </div>
+    <section class="rp-panel">
+        <div class="rp-panel-head"><div><h3>Daily activity</h3><p>{% if dashboard %}Last seven days.{% else %}Latest 14 days within the selected range.{% endif %}</p></div></div>
+        <div class="rp-chart-grid">{% for chart in charts %}{% include "components/report_chart.html" %}{% endfor %}</div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
