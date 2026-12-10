@@ -1,5 +1,6 @@
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import Count, DecimalField, F, Q, Sum
 
 from accounts.models import User
 from core.models import Facility, InventoryItem, InventoryTransaction
@@ -9,6 +10,7 @@ MAX_MOVEMENT = 100_000_000
 MAX_BALANCE = 2_147_483_647
 ITEM_FIELDS = ("name", "category", "unit", "reorder_level")
 Kind = InventoryTransaction.Kind
+LOW_STOCK = Q(is_active=True, quantity__lte=F("reorder_level"))
 
 
 def inventory_facilities(actor):
@@ -21,6 +23,15 @@ def inventory_facilities(actor):
 
 def inventory_items(actor):
     return InventoryItem.objects.filter(facility__in=inventory_facilities(actor))
+
+
+def inventory_statistics(items, *, include_cost):
+    stats = items.aggregate(total=Count("pk"), active=Count("pk", filter=Q(is_active=True)),
+                            low=Count("pk", filter=LOW_STOCK), out=Count("pk", filter=Q(is_active=True, quantity=0)))
+    totals = {"units": Sum("quantity", default=0)}
+    if include_cost:
+        totals["stock_value"] = Sum(F("quantity") * F("cost_per_unit"), default=0, output_field=DecimalField())
+    return stats, items.filter(is_active=True).aggregate(**totals)
 
 
 def _write_actor(actor):

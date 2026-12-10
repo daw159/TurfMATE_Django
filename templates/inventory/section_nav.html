@@ -1,0 +1,11 @@
+{% with portal=request.resolver_match.namespace %}
+<nav class="inventory-tabs" aria-label="{% if owner %}Expenses and inventory{% else %}Inventory and maintenance{% endif %}">
+    {% if owner %}
+        <a href="{% url 'owner:operations_overview' %}"{% if section_tab == "overview" %} aria-current="page"{% endif %}>Overview</a>
+        <a href="{% url 'owner:expenses' %}"{% if section_tab == "expenses" %} aria-current="page"{% endif %}>Expenses</a>
+    {% endif %}
+    <a href="{% url portal|add:':inventory' %}"{% if section_tab == "inventory" %} aria-current="page"{% endif %}>Inventory</a>
+    <a href="{% url portal|add:':inventory_history' %}"{% if section_tab == "stock" %} aria-current="page"{% endif %}>Stock Transactions</a>
+    <a href="{% url portal|add:':maintenance' %}"{% if section_tab == "maintenance" %} aria-current="page"{% endif %}>Maintenance</a>
+</nav>
+{% endwith %}

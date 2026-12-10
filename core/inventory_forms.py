@@ -81,6 +81,9 @@ class InventoryFilter(forms.Form):
         ("", "All statuses"), ("in", "In stock"), ("low", "Low stock"),
         ("out", "Out of stock"), ("inactive", "Inactive"),
     ])
+    activity = forms.ChoiceField(label="Item status", required=False, choices=[
+        ("", "All items"), ("active", "Active"), ("inactive", "Inactive"),
+    ])
 
     def __init__(self, *args, facilities, categories, **kwargs):
         super().__init__(*args, **kwargs)

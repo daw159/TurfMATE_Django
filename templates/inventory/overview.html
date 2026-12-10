@@ -1,0 +1,17 @@
+{% extends "inventory/base.html" %}
+{% block inventory %}
+<section class="inventory-card" aria-labelledby="overview-stock">
+    <header class="inventory-heading">
+        <h2 id="overview-stock">Inventory</h2>
+        <a class="auth-btn auth-btn--secondary" href="{% url 'owner:inventory' %}">View inventory</a>
+    </header>
+    {% include "inventory/stock_stats.html" with stats=stock %}
+</section>
+<section class="inventory-card" aria-labelledby="overview-maintenance">
+    <header class="inventory-heading">
+        <h2 id="overview-maintenance">Maintenance</h2>
+        <a class="auth-btn auth-btn--secondary" href="{% url 'owner:maintenance' %}">View maintenance</a>
+    </header>
+    {% include "inventory/maintenance_stats.html" with stats=repairs %}
+</section>
+{% endblock %}

@@ -1,8 +1,5 @@
 {% extends "inventory/base.html" %}
 {% block inventory %}
-<header class="inventory-heading">
-    <a class="auth-btn auth-btn--secondary" href="{% url request.resolver_match.namespace|add:':inventory' %}">Back to Inventory</a>
-</header>
 <section class="inventory-card" aria-labelledby="stock-history">
     <h2 id="stock-history">Stock movement history</h2>
     {% include "inventory/filters.html" %}
