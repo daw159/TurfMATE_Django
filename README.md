@@ -111,3 +111,11 @@ On **Bookings**, the Owner **Received** column shows net receipts and current pa
 The **Overview** distinguishes confirmed and completed booking value, gross receipts, net collections, current outstanding balances, and recorded expenses. Cash surplus is net collections less recorded expenses. Inventory value is a current estimate. Maintenance spending is the amount already recorded under the Maintenance expense category.
 
 Run `python manage.py test core.test_finance` against MySQL for focused checks. See the [finance contract](docs/DATABASE.md#finance-m09) for date bases and transaction rules.
+
+## Reports & Analytics
+
+Owners open **Reports** for booking demand, financial performance, inventory and maintenance. Choose an owned facility and a reporting period. Booking and financial reports also accept a turf. A turf filter limits bookings and payments, while expenses cover the turf's whole facility. Use **Export & Custom Reports** to preview and download CSV or PDF with the same filters. Downloads include every matching row across the preview pages. The Financial Summary contains booking balances, payment transactions, and expense transactions. Its CSV lists these as separate tables after the summary.
+
+Booking value uses the local scheduled start date. Collections use payment date and deduct refunds. Expenses use expense date. Current outstanding balances include payments and refunds from every date. Cash surplus is net collections less recorded facility expenses. Turf maintenance costs and current inventory values are separate figures.
+
+Super Admins open **Reports** for platform activity by record creation date. Customers see their own booking status totals under **My Bookings**. Staff use their existing assignment-scoped dashboard. For focused MySQL verification, run `python manage.py test owner.test_reports`.
