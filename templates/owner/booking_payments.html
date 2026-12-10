@@ -1,0 +1,37 @@
+<section class="panel booking-payments">
+    <h3>Payment history</h3>
+    {% if payments.object_list %}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Payment history">
+        <table>
+            <thead><tr><th scope="col">Date (PKT)</th><th scope="col">Transaction</th><th scope="col">Method</th>
+                <th scope="col">Amount</th><th scope="col">Reference or notes</th><th scope="col">Recorded by</th></tr></thead>
+            <tbody>
+                {% for payment in payments %}
+                <tr><td>{{ payment.paid_at|date:"j M Y, H:i" }}</td><td>{{ payment.get_kind_display }}</td>
+                    <td>{{ payment.get_method_display }}</td><td class="booking-payment-amount">{% if payment.kind == "refunded" %}−{% endif %}Rs. {{ payment.amount|floatformat:"2g" }}</td>
+                    <td>{{ payment.notes|default:"—" }}</td><td>{{ payment.recorded_by.name }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "components/pagination.html" with page=payments %}
+    {% else %}<p>No payments recorded yet.</p>{% endif %}
+</section>
+{% if can_receive or payment_form.errors %}
+<section class="panel booking-payments" id="record-payment">
+    <h3>Record Payment</h3>
+    {% if can_receive %}
+    <form class="form-grid" method="post" action="{% url 'owner:booking_payment' booking.pk %}">
+        {% csrf_token %}
+        {% for field in payment_form.hidden_fields %}{{ field }}{% endfor %}
+        {% if payment_form.non_field_errors %}<div class="full" role="alert">{{ payment_form.non_field_errors }}</div>{% endif %}
+        {% for field in payment_form.visible_fields %}
+        <div{% if field.name == "notes" %} class="full"{% endif %}>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+        {% endfor %}
+        <div class="full form-actions"><button class="btn btn-primary" type="submit">Save Payment</button></div>
+    </form>
+    {% else %}
+        {% for field, errors in payment_form.errors.items %}{{ errors }}{% endfor %}
+    {% endif %}
+</section>
+{% endif %}

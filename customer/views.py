@@ -18,6 +18,7 @@ from core.booking_views import booking_quote_response
 from core.models import Booking, Facility, Turf
 from core.permissions import role_required, staff_facilities
 from core.services.booking import create_booking, daily_slots, eligible_facilities, eligible_turfs
+from core.services.finance import with_payment_balances
 from core.services.pricing import LOCAL_ZONE
 
 from .forms import CustomerBookingForm
@@ -133,7 +134,8 @@ def bookings(request):
 @require_safe
 @never_cache
 def booking_detail(request, pk):
-    booking = get_object_or_404(Booking.objects.select_related("turf__facility"), customer=request.user, pk=pk)
+    bookings = with_payment_balances(Booking.objects.select_related("turf__facility").filter(customer=request.user))
+    booking = get_object_or_404(bookings, pk=pk)
     return render(request, "customer/bookings.html", {"booking": booking})
 
 

@@ -1,0 +1,23 @@
+{% extends "inventory/base.html" %}
+{% block inventory %}
+<section class="inventory-card inventory-form">
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+        {% if form.non_field_errors %}<div class="auth-notice auth-notice--error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="auth-register-grid">
+            {% for field in form.visible_fields %}
+                {% if field.name == "description" %}{% include "accounts/field.html" with full=True %}
+                {% else %}{% include "accounts/field.html" %}{% endif %}
+            {% endfor %}
+        </div>
+        <datalist id="expense-categories">
+            {% for name in categories %}<option value="{{ name }}">{% endfor %}
+        </datalist>
+        <div class="inventory-actions">
+            <button class="auth-btn auth-btn--primary" type="submit">Save Expense</button>
+            <a class="auth-btn auth-btn--secondary" href="{% if expense %}{% url 'owner:expense_detail' expense.pk %}{% else %}{% url 'owner:expenses' %}{% endif %}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

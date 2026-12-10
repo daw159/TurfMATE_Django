@@ -86,7 +86,7 @@ For a smoke test, sign in as a new staff member, change the temporary password, 
 
 ## Expenses & Inventory
 
-Owners open **Expenses & Inventory** for Inventory and Maintenance summaries. **Expenses** is reserved for M09. Staff open **Inventory** or **Maintenance** from their own sidebar. Their tabs show Inventory, Stock Transactions and Maintenance.
+Owners open **Expenses & Inventory** for the financial, inventory and maintenance summaries. Filter the **Overview** by facility and local date range. Staff open **Inventory** or **Maintenance** from their own sidebar. Their tabs show Inventory, Stock Transactions and Maintenance.
 
 **Inventory** shows active items, low-stock items and total units. Owners also see unit costs and estimated stock value. Filter by facility, category, active status or stock status. Select **Low stock** to see active items at or below their reorder threshold, including items at zero. Search by item, category or facility. Use **Add Item** to create a zero-stock item, then **Adjust Stock** to record an opening balance. **Stock Transactions** shows movements and who recorded them.
 
@@ -101,3 +101,13 @@ Open **Maintenance** and select **Schedule maintenance**. Choose the facility an
 Planned and in-progress work blocks customer and manual bookings during its scheduled window. Leaving the end blank blocks time from the start onward until the record stops blocking. Scheduling and rescheduling reject pending or confirmed booking conflicts. See the [maintenance contract](docs/DATABASE.md#maintenance-m08).
 
 Run `python manage.py test core.test_maintenance core.test_inventory core.test_booking` against MySQL for focused verification.
+
+## Finance
+
+On **Expenses**, select **Add Expense** and choose a facility, category, date and positive amount. Use the description to record a receipt or invoice reference. Filter and search expenses, then use **View** or **Edit** on a row.
+
+On **Bookings**, the Owner **Received** column shows net receipts and current payment status. Select **Record Payment**, enter a positive amount and method, and use the optional reference for a receipt or transfer ID. Owner manual bookings also accept an optional advance. The booking and its advance save together. Customers can see the balance and payment status for their own bookings. Staff retain booking operations at assigned facilities and have no finance access.
+
+The **Overview** distinguishes confirmed and completed booking value, gross receipts, net collections, current outstanding balances, and recorded expenses. Cash surplus is net collections less recorded expenses. Inventory value is a current estimate. Maintenance spending is the amount already recorded under the Maintenance expense category.
+
+Run `python manage.py test core.test_finance` against MySQL for focused checks. See the [finance contract](docs/DATABASE.md#finance-m09) for date bases and transaction rules.

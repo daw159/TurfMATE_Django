@@ -1,0 +1,17 @@
+{% extends "inventory/base.html" %}
+{% block inventory %}
+<header class="inventory-heading">
+    <a class="auth-btn auth-btn--secondary" href="{% url 'owner:expenses' %}">Back to Expenses</a>
+    <a class="auth-btn auth-btn--primary" href="{% url 'owner:expense_edit' expense.pk %}">Edit Expense</a>
+</header>
+<section class="inventory-card">
+    <h2>{{ expense.category }}</h2>
+    <dl class="inventory-details">
+        <div><dt>Amount</dt><dd>Rs. {{ expense.amount|floatformat:"2g" }}</dd></div>
+        <div><dt>Facility</dt><dd>{{ expense.facility.name }}</dd></div>
+        <div><dt>Expense date</dt><dd>{{ expense.expense_date|date:"j M Y" }}</dd></div>
+        <div><dt>Recorded by</dt><dd>{{ expense.created_by.name }}</dd></div>
+        <div><dt>Description or reference</dt><dd>{{ expense.description|default:"—" }}</dd></div>
+    </dl>
+</section>
+{% endblock %}

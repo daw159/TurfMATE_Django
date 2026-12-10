@@ -5,6 +5,11 @@
     <div><dt>Ends (PKT)</dt><dd>{{ booking.end_at|date:"D, j M Y · H:i" }}</dd></div>
     <div><dt>Duration</dt><dd>{{ booking.duration_minutes }} min</dd></div>
     {% if user.role != "staff" %}<div><dt>Total</dt><dd>PKR {{ booking.total_amount|floatformat:2 }}</dd></div>{% endif %}
+    {% if booking.payment_status %}
+    <div><dt>Net received</dt><dd>PKR {{ booking.net_received|floatformat:2 }}</dd></div>
+    <div><dt>Outstanding</dt><dd>PKR {{ booking.outstanding|floatformat:2 }}</dd></div>
+    <div><dt>Payment status</dt><dd><span class="booking-status" data-payment="{{ booking.payment_status|slugify }}">{{ booking.payment_status }}</span></dd></div>
+    {% endif %}
     <div><dt>Status</dt><dd><span class="booking-status" data-status="{{ booking.status }}">{{ booking.get_status_display }}</span></dd></div>
     <div><dt>Source</dt><dd>{{ booking.get_source_display }}</dd></div>
     <div><dt>Customer</dt><dd>{{ booking.customer_name }}</dd></div>

@@ -1,6 +1,6 @@
 {% extends "owner/catalog_base.html" %}
 {% load static %}
-{% block body_attributes %}{% if portal == "staff" %} class="staff-portal"{% endif %}{% endblock %}
+{% block body_attributes %}{% if portal == "staff" %} class="staff-portal"{% else %} class="owner-bookings-page"{% endif %}{% endblock %}
 {% block styles %}
 {{ block.super }}
 <link rel="stylesheet" href="{% static 'css/booking.css' %}">
@@ -15,7 +15,8 @@
     <form class="form-grid" method="post" data-booking-form data-quote-url="{% url portal|add:':booking_quote' %}">
         {% csrf_token %}
         {% if manual_form.non_field_errors %}<div class="full" role="alert">{{ manual_form.non_field_errors }}</div>{% endif %}
-        {% for field in manual_form %}
+        {% for field in manual_form.hidden_fields %}{{ field }}{% endfor %}
+        {% for field in manual_form.visible_fields %}
         <div{% if field.name == "turf" or field.name == "notes" %} class="full"{% endif %}>
             {{ field.label_tag }}{{ field }}{{ field.errors }}
         </div>
@@ -43,6 +44,9 @@
     </form>
     {% endif %}
 </section>
+{% if portal == "owner" and payment_form %}
+{% include "owner/booking_payments.html" %}
+{% endif %}
 {% else %}
 {% include "owner/booking_list.html" %}
 {% endif %}

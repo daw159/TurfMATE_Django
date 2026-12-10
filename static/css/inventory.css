@@ -66,6 +66,18 @@
 .inventory-form select, .inventory-form textarea { width: 100%; padding: 10px 12px; background: #fff; font: inherit; color: inherit; border: 1px solid #cbdcd2; border-radius: 9px; }
 .inventory-form textarea { resize: vertical; }
 .inventory .notice { margin: 0; padding: 10px 14px; border-radius: 8px; background: #e4f4e9; color: #175a36; }
+.inventory .finance-stats > div { display: grid; gap: 3px; align-content: start; }
+.finance-stats small, .finance-lines small { display: block; color: #52635b; font-size: .8rem; }
+.finance-activity { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); }
+.finance-lines { list-style: none; margin: 0; padding: 0; }
+.finance-lines > :is(li, div) { display: flex; justify-content: space-between; align-items: start; gap: 8px; padding: 9px 0; font-size: .875rem; }
+.finance-lines > :is(li, div) + :is(li, div) { border-top: 1px solid #e5ece7; }
+.finance-lines > * > :first-child { overflow-wrap: anywhere; }
+.finance-lines > * > :nth-child(2), .finance-amount { flex: none; margin: 0; white-space: nowrap; }
+.finance-lines a { color: #18543a; }
+@media (min-width: 1050px) {
+    .inventory .finance-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 @media (max-width: 700px) {
     .inventory-page .app .sidebar { display: block; }
     .inventory-page .sidebar-nav { display: flex; flex-flow: row wrap; gap: 5px; }

@@ -1,5 +1,50 @@
 {% extends "inventory/base.html" %}
 {% block inventory %}
+<section class="inventory-card" aria-labelledby="finance-overview">
+    <h2 id="finance-overview">Financial overview</h2>
+    {% include "inventory/filters.html" with filter_label="Overview filters" %}
+    <dl class="inventory-stats finance-stats">
+        <div><dt>Booking revenue</dt><dd>Rs. {{ figures.booked|floatformat:"2g" }}</dd><small>Confirmed and completed, by booking date</small></div>
+        <div><dt>Payments received</dt><dd>Rs. {{ figures.received|floatformat:"2g" }}</dd><small>Receipts recorded in the period</small></div>
+        <div><dt>Net payments collected</dt><dd>Rs. {{ figures.collected|floatformat:"2g" }}</dd><small>After Rs. {{ figures.refunded|floatformat:"2g" }} in refunds</small></div>
+        <div class="inventory-stat-low"><dt>Outstanding payments</dt><dd>Rs. {{ figures.outstanding|floatformat:"2g" }}</dd><small>Current balance on bookings in the period</small></div>
+        <div><dt>Total expenses</dt><dd>Rs. {{ figures.expenses|floatformat:"2g" }}</dd><small>By expense date</small></div>
+        <div><dt>Maintenance expenses</dt><dd>Rs. {{ maintenance_expenses|floatformat:"2g" }}</dd><small>Included in total expenses</small></div>
+        <div><dt>Cash surplus or deficit</dt><dd>Rs. {{ figures.surplus|floatformat:"2g" }}</dd><small>Net collections less recorded expenses</small></div>
+    </dl>
+</section>
+<div class="finance-activity">
+    <section class="inventory-card" aria-labelledby="overview-payments">
+        <h2 id="overview-payments">Recent payments and refunds</h2>
+        <ul class="finance-lines">
+            {% for payment in recent_payments %}
+            <li><span><a href="{% url 'owner:booking_detail' payment.booking_id %}">Booking #{{ payment.booking_id }}</a>
+                <small>{{ payment.booking.turf.facility.name }} · {{ payment.paid_at|date:"j M Y" }} · {{ payment.get_kind_display }}</small></span>
+                <span>{% if payment.kind == "refunded" %}−{% endif %}Rs. {{ payment.amount|floatformat:"2g" }}</span>
+            </li>
+            {% empty %}<li>No payments or refunds in this period.</li>{% endfor %}
+        </ul>
+    </section>
+    <section class="inventory-card" aria-labelledby="overview-expenses">
+        <h2 id="overview-expenses">Recent expenses</h2>
+        <ul class="finance-lines">
+            {% for expense in recent_expenses %}
+            <li><span><a href="{% url 'owner:expense_detail' expense.pk %}">{{ expense.description|default:expense.category }}</a>
+                <small>{{ expense.facility.name }} · {{ expense.expense_date|date:"j M Y" }}</small></span>
+                <span>Rs. {{ expense.amount|floatformat:"2g" }}</span>
+            </li>
+            {% empty %}<li>No expenses in this period.</li>{% endfor %}
+        </ul>
+    </section>
+    <section class="inventory-card" aria-labelledby="overview-categories">
+        <h2 id="overview-categories">Expenses by category</h2>
+        <dl class="finance-lines">
+            {% for category in categories %}
+            <div><dt>{{ category.category }}</dt><dd>Rs. {{ category.total|floatformat:"2g" }}</dd></div>
+            {% empty %}<div>No expense categories in this period.</div>{% endfor %}
+        </dl>
+    </section>
+</div>
 <section class="inventory-card" aria-labelledby="overview-stock">
     <header class="inventory-heading">
         <h2 id="overview-stock">Inventory</h2>

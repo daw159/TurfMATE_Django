@@ -95,3 +95,17 @@
     .booking-venue .detail-photo { height: 220px; }
     .booking-card.panel, .booking-venue-body { padding: 15px; }
 }
+.booking-status[data-payment="paid"] { background: #e2f3e8; color: #175a36; }
+.booking-status[data-payment="partially-paid"] { background: #fef1d3; color: #79480a; }
+.booking-status[data-payment="unpaid"], .booking-status[data-payment="closed"] { background: #edf0ee; color: #43574c; }
+.booking-payments h3 { margin: 0; padding: 16px 16px 12px; }
+.booking-payments > p { margin: 0; padding: 0 16px 16px; }
+.booking-payments .table-wrap { overflow: auto; }
+.booking-payments .table-wrap table { min-width: 560px; }
+.booking-payments th { background: #f0f6f2; color: #22392e; font-weight: 750; letter-spacing: normal; text-transform: none; }
+.booking-payments td { font-weight: 400; }
+.booking-list-payment, .booking-payment-amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 700px) {
+    .owner-bookings-page .sidebar-nav { flex-wrap: wrap; gap: 5px; }
+    .owner-bookings-page .sidebar .nav-link { min-height: 34px; margin: 0; padding: 6px 9px; }
+}
