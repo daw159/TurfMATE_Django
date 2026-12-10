@@ -77,6 +77,7 @@ TurfMate helps players find and book sports turfs and gives facility teams one p
 | --- | --- |
 | **M01 · Foundation** | Django project, MySQL configuration, initial migrations, shared assets and demo seed. |
 | **M02 · Accounts and access** | Email-based login, Customer and Owner registration, four role routes, profiles, password changes and logout. |
+| **Super Admin account management** | Searchable Owner Management and User Management pages, facility counts and account activation controls. Super Admins appear as protected rows. Deactivating an owner pauses public booking and staff access at their facilities while preserving approvals, assignments and history. |
 | **M03 · Facilities and turfs** | Owner catalog and archive controls, Super Admin review and eligible public listings. |
 | **M04 · Pricing** | Base rates and day/time overrides, schedule validation and shared slot quotes. |
 | **M05 · Booking** | Online requests, manual reservations, availability, status transitions and history. |
