@@ -84,10 +84,20 @@ As an owner, open **Staff → Add Staff**, select at least one approved, active 
 
 For a smoke test, sign in as a new staff member, change the temporary password, and open **Bookings**. Create a manual reservation or resolve a pending request at an assigned facility. Disable access as the owner, then refresh the same staff session to verify the facility and its bookings are no longer available.
 
-## Inventory
+## Expenses & Inventory
 
-Select **Inventory** to see item totals and reorder alerts across all accessible facilities. Filter by facility, category, or stock status, or search by item, category, or facility name. Use **Add Item** to create a zero-stock item, then **Adjust Stock** to record an opening balance. **Stock History** shows movements and who recorded them. Active items at or below their reorder threshold count as low stock, including out-of-stock items.
+Owners open **Expenses & Inventory** for Inventory and Maintenance summaries. **Expenses** is reserved for M09. Staff open **Inventory** or **Maintenance** from their own sidebar. Their tabs show Inventory, Stock Transactions and Maintenance.
+
+**Inventory** shows active items, low-stock items and total units. Owners also see unit costs and estimated stock value. Filter by facility, category, active status or stock status. Select **Low stock** to see active items at or below their reorder threshold, including items at zero. Search by item, category or facility. Use **Add Item** to create a zero-stock item, then **Adjust Stock** to record an opening balance. **Stock Transactions** shows movements and who recorded them.
 
 Owners manage reference unit costs, record purchases with actual unit costs, and activate or deactivate items. Assigned staff can add items, update operational details, and record usage and stock adjustments without costs. Deactivation preserves balances and movement history. See the [inventory contract](docs/DATABASE.md#inventory-m07) for scope and locking rules.
 
 Run `python manage.py test core.test_inventory` against MySQL for focused inventory checks.
+
+## Maintenance
+
+Open **Maintenance** and select **Schedule maintenance**. Choose the facility and turf, enter a description, and set the start and optional end in Asia/Karachi time. Owners can enter a maintenance cost. Assigned staff can schedule and update work at their assigned facilities. Use the record to start work, edit the schedule or mark the job complete with its end time. The dashboard includes maintenance history and filters for facility, turf, status, date range and search.
+
+Planned and in-progress work blocks customer and manual bookings during its scheduled window. Leaving the end blank blocks time from the start onward until the record stops blocking. Scheduling and rescheduling reject pending or confirmed booking conflicts. See the [maintenance contract](docs/DATABASE.md#maintenance-m08).
+
+Run `python manage.py test core.test_maintenance core.test_inventory core.test_booking` against MySQL for focused verification.
