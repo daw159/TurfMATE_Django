@@ -1,131 +1,349 @@
-# TurfMate V2
+<div align="center">
+  <img src="static/images/turf-hero.png" alt="TurfMate sports grounds" width="100%" />
+  <h1>🏟️ TurfMate V2</h1>
+  <p><strong>Online Turf Booking &amp; Sports Facility Management System</strong></p>
+  <p><em>Your Game. Your Time. Your Turf.</em></p>
+  <p>
+    <img alt="Python 3.13" src="https://img.shields.io/badge/Python-3.13-3776AB?logo=python&amp;logoColor=white" />
+    <img alt="Django 5.2" src="https://img.shields.io/badge/Django-5.2-092E20?logo=django" />
+    <img alt="MySQL 8" src="https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&amp;logoColor=white" />
+    <img alt="CSV and PDF reports" src="https://img.shields.io/badge/Exports-CSV%20%7C%20PDF-198754" />
+    <img alt="Academic project" src="https://img.shields.io/badge/Project-Academic-52637A" />
+  </p>
+  <p>
+    <a href="#overview">Overview</a> · <a href="#features-by-role">Features</a> ·
+    <a href="#end-to-end-demo-walkthrough">Demo</a> · <a href="#system-architecture">Architecture</a> ·
+    <a href="#installation-and-setup">Setup</a> · <a href="#testing-and-verification">Testing</a>
+  </p>
+</div>
 
-Server-rendered Django and MySQL for the TurfMate university project. See [PRD.md](PRD.md), [AGENTS.md](AGENTS.md) and the [database contract](docs/DATABASE.md). Run commands from TurfMATE_Django.
+---
 
-## Windows setup
+## Overview
 
-Use Python 3.13 and MySQL 8 with InnoDB. Each developer uses a separate virtual environment and local database.
+TurfMate helps players find and book sports turfs and gives facility teams one place to manage reservations, staff, stock, maintenance and financial records. V2 migrates the original university Web Technologies project from PHP to Django and MySQL. It retains the four-role operating model and expands the booking, pricing, reporting and verification workflows. [Original TurfMate V1 repository](https://github.com/daw159/TurfMate-)
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\python -m pip check
+> [!NOTE]
+> TurfMate is an academic project. Payment records represent money handled outside the application. Cash, JazzCash, Easypaisa and bank transfer are recording methods. TurfMate has no live payment gateway.
+
+## TurfMate V1 vs V2
+
+| Area | V1 · PHP | V2 · Django |
+| --- | --- | --- |
+| Architecture | PHP pages and MySQL with shared PHP includes | Modular, server-rendered Django MVT, shared Python services and ORM migrations |
+| Operations | Role portals for bookings, facilities, inventory and other daily operations | Shared pricing and reservation rules, coordinated maintenance blocks and transactional stock updates |
+| UI and UX | PHP landing, booking and workspace pages | Redesigned public homepage, personalized customer portal and Explore Turfs, plus role-specific profiles and operational dashboards |
+| Security | PHP session-based role access | Django authentication and CSRF, role guards, owner and assignment scoping, and database constraints |
+| Reporting | PHP reporting pages | Django dashboards and filtered reports with seven CSV and PDF export types for owners |
+| Verification | Historical manual checks and HTTP testing | Django test suite backed by MySQL and browser checks across four roles |
+
+## Problem and solution
+
+| Problem | How TurfMate helps |
+| --- | --- |
+| Players have to call or message multiple venues to compare options | Explore Turfs brings listings searchable by turf, facility or location, with a sport filter, rates and availability into one browsing flow. |
+| Booking calendars, repairs and rate changes can conflict | Shared booking and pricing services quote by slot, check reservations and maintenance windows, and apply the same rules to online and manual bookings. |
+| Owners rely on separate records for staff, stock and finances | The owner workspace combines facility operations with payment and expense records, filtered reports and statement downloads. |
+| Staff need access to their venues and tasks | Facility assignments scope operational work, while facility approvals and platform reporting stay with Super Admin. |
+
+## Features by role
+
+| Role | What the portal provides |
+| --- | --- |
+| **Customer** | Personalized home with booking counts and upcoming reservations, Explore Turfs, facility and turf details, slot availability and price quotes, online requests, booking history and profile. |
+| **Owner** | Workspace dashboard, facilities and turfs, pricing schedules, staff accounts and assignments, booking desk, inventory, maintenance, payments and expenses, reporting and exports. |
+| **Staff** | Assigned facilities, operational dashboard, manual reservations and booking status actions, stock usage and adjustments, maintenance schedules and status updates. |
+| **Super Admin** | Facility submissions and review actions, platform dashboard, aggregate activity and registration reports, and profile. |
+
+## Role permission matrix
+
+| Action or data | Customer | Owner | Staff | Super Admin |
+| --- | --- | --- | --- | --- |
+| Sign up through public registration | Customer account | Owner account | Provisioned by owner | Provisioned outside public registration |
+| Browse public turf and facility listings | Yes | Yes | Yes | Yes |
+| Submit online booking requests | Yes | — | — | — |
+| Read individual reservations | Own bookings | Owned facilities | Eligible assigned facilities | — |
+| Create manual bookings and manage allowed status transitions | — | Owned facilities | Eligible assigned facilities | — |
+| Manage facilities, turfs, pricing and staff assignments | — | Owned facilities | Read assigned operational context | Review submitted facilities |
+| Maintain inventory and maintenance records | — | Owned facilities, including cost fields | Eligible assigned facilities, operational fields | — |
+| Record booking payments and manage expenses | — | Owned facilities | — | — |
+| View owner reports and export CSV/PDF | — | Owned facilities | — | — |
+| Approve, reject or suspend facilities and view platform aggregates | — | — | — | Yes |
+| Manage own profile and log out | Yes | Yes | Yes | Yes |
+
+## Module completion
+
+| Module | Implemented scope |
+| --- | --- |
+| **M01 · Foundation** | Django project, MySQL configuration, initial migrations, shared assets and demo seed. |
+| **M02 · Accounts and access** | Email-based login, Customer and Owner registration, four role routes, profiles, password changes and logout. |
+| **M03 · Facilities and turfs** | Owner catalog and archive controls, Super Admin review and eligible public listings. |
+| **M04 · Pricing** | Base rates and day/time overrides, schedule validation and shared slot quotes. |
+| **M05 · Booking** | Online requests, manual reservations, availability, status transitions and history. |
+| **M06 · Staff management** | Owner provisioning, temporary password changes and facility assignments. |
+| **M07 · Inventory** | Item balances, reorder levels, stock movements and role-scoped operations. |
+| **M08 · Maintenance** | Turf maintenance schedules and status, reservation conflict checks and owner cost fields. |
+| **M09 · Finance** | Payment recording, manual advances, expense records and balances. |
+| **M10 · Reporting** | Role dashboards, owner report sections, CSV/PDF statements and platform reporting. |
+| **M11 · UI integration** | Public and customer redesigns, role profiles, workspace consistency, responsive pages and regression checks. |
+
+## System workflows
+
+- **Facility approval** — An Owner creates a facility and its turfs. A Super Admin reviews the submission. Catalog and booking eligibility depend on approval, activity and archive state. Changes to key facility identity fields can trigger another review.
+- **Dynamic pricing** — Owners maintain a base hourly rate and optional day/time overrides. The pricing service splits an interval at rate boundaries, handles overnight schedules and calculates PKR amounts with decimal arithmetic. A quote is recalculated when the booking is saved, and the resulting booking amount is stored.
+- **Booking lifecycle** — Customer requests begin **Pending**. Owner or assigned Staff may confirm or reject them. Manual reservations begin **Confirmed**. Confirmed reservations may be completed or cancelled. The shared service validates slots and checks conflicts under a turf lock, including across midnight.
+- **Inventory** — Owners manage items and purchases. Authorized Staff can record operational movements such as usage and adjustments. The inventory service updates the balance and movement history together and prevents negative stock.
+- **Maintenance** — Owner or assigned Staff schedules a turf maintenance window. Scheduled and in-progress windows participate in availability checks. Owners control cost fields. A maintenance cost or stock purchase does not automatically create an expense.
+- **Financial operations** — Owners record received payments and expenses. A manual booking can include an advance saved in the same transaction. Reports distinguish confirmed booking value, received payments, recorded refunds, outstanding balances and cash surplus after recorded expenses. Cancellation leaves refund handling separate.
+- **Reporting** — Owner filters apply within owned facilities and relevant date ranges. Seven report types support both CSV and statement-style PDF exports: Financial Summary, Booking Reservations, Payments and Refunds, Expense History, Inventory Snapshot, Stock Transactions and Maintenance History. Financial Summary includes booking-level and payment detail along with expense and collection totals. Booking value follows the scheduled start date, payment totals follow transaction dates, and expenses follow their expense dates.
+
+## End-to-end demo walkthrough
+
+After running the [demo seed](#seed-and-run), sign in as each role in turn. Use separate browser profiles if you want parallel sessions.
+
+1. **Owner** · Sign in as `owner@demo.example`. Create a facility and a turf, set a rate, and open **Staff** to assign the demo Staff member to the new facility.
+2. **Super Admin** · Sign in as `super_admin@demo.example`. Open **Facilities**, review and approve the new submission, then check platform reporting.
+3. **Customer** · Sign in as `customer@demo.example`. Open **Explore Turfs**, locate the approved turf, choose a future slot, review the quote and submit a request. Check its pending status in **My Bookings**.
+4. **Staff** · Sign in as `staff@demo.example`. Find the request in the assigned facility and confirm it. Try a manual reservation in a separate slot and schedule a non-conflicting maintenance window.
+5. **Owner** · Reopen the reservation and record a payment. Log an expense in **Expenses & Inventory**. Filter **Reports** to the same facility and an appropriate date range, then preview and download the Financial Summary as CSV and PDF.
+6. **Customer** · Return to the personalized homepage and verify that the confirmed reservation appears under upcoming reservations when its slot is still in the future. Sign out to return to the public homepage.
+
+The seed includes an approved Lahore venue and example pricing, booking, inventory, maintenance and financial data. Its sample overnight booking begins on **12 December 2026** in local time. Use a fresh future slot for the walkthrough and select report dates that include the records you want to see.
+
+## Screenshots and demo video
+
+| Showcase | What to capture |
+| --- | --- |
+| **Public homepage** | Sports hero, categories, booking process and footer |
+| **Customer homepage and Explore Turfs** | Personalized stats and reservations, filters, result counts and turf cards |
+| **Role workspaces and profiles** | Owner operations, Staff dashboard, Super Admin approvals and role-specific profiles |
+| **Reports and exports** | Owner KPI overview, filtered Financial Summary and a redacted PDF statement |
+
+<!-- Add reviewed screenshots to version control before enabling these links.
+![Public homepage](docs/screenshots/public-home.png)
+![Customer homepage](docs/screenshots/customer-home.png)
+![Explore Turfs](docs/screenshots/explore-turfs.png)
+![Role workspace and profile](docs/screenshots/role-workspace.png)
+![Reports and exports](docs/screenshots/owner-reports.png)
+Add the demo video link after a recording is published.
+-->
+
+## Technology stack
+
+| Layer | Technology |
+| --- | --- |
+| Runtime and web | Python 3.13 (verified locally), Django 5.2.20 |
+| Database | MySQL 8 with InnoDB, Django ORM and mysqlclient 2.3.2 |
+| Interface | Django templates, HTML, CSS and vanilla JavaScript |
+| Reporting | Python CSV support, ReportLab 4.4.10 for PDFs, and Pillow among the pinned dependencies |
+| Configuration and time | python-dotenv, tzdata, Asia/Karachi local dates and times, PKR monetary values |
+| Tests | Django test runner against MySQL |
+
+Exact versions are pinned in [requirements.txt](requirements.txt).
+
+## System architecture
+
+TurfMate V2 is a modular, server-rendered **Django Model–View–Template (MVT)** application. Configuration and URL routing live in `config`. `accounts` owns identity and session behavior. `customer`, `owner`, `staff` and `super_admin` organize the role-specific HTTP entry points. Views handle requests and prepare responses, forms validate input, and permission helpers and scoped queries enforce access. Models represent persistent data and constraints. Shared services in `core/services/` centralize rules such as pricing, booking conflicts and stock movements so different portals enforce the same behavior. Common templates and frontend assets keep navigation and components consistent while allowing each role its own workspace.
+
+```mermaid
+flowchart TD
+    Browser["Browser · HTML, CSS and JavaScript"] --> Router["Django middleware and URL routing"]
+    Router --> Views["Public, account and role-specific views"]
+    Views --> Forms["Forms · input validation"]
+    Views --> Access["Role guards and scoped querysets"]
+    Views --> Services["Shared core services · pricing, booking, staff, inventory, maintenance, finance and reporting"]
+    Views --> ORM["Django ORM · accounts and core models"]
+    Forms --> ORM
+    Services --> ORM
+    ORM --> DB[("MySQL · InnoDB")]
+    Views --> Templates["Server-rendered templates and shared components"]
+    Views --> Downloads["Owner CSV and ReportLab PDF responses"]
+    Templates --> Browser
+    Downloads --> Browser
 ```
 
-For a new checkout, copy .env.example to .env. Keep any existing .env. Generate a local secret with Python's secrets.token_urlsafe(48). Set SECRET_KEY and DB_PASSWORD privately, DEBUG=True for local development, and retain the localhost hosts. The app reads .env with python-dotenv.
+At revision `3c17d54`, the repository contained **197 tracked files**, **86 reachable commits**, **six project apps**, **11 domain models** and **14 Python test modules**. The full suite discovered **124 tests**. File and commit counts describe that revision.
 
-## MySQL setup
+## Project folder structure
 
-In administrator PowerShell start the existing server, then log in interactively as a MySQL account with database/user creation privileges.
+<details>
+<summary>Expand the repository tree</summary>
 
-```powershell
-Start-Service MySQL80
-& 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe' -u root -p
+```text
+TurfMATE_Django/
+├── config/                  # Settings, root URLs, WSGI and ASGI
+├── accounts/                # User model, authentication, profiles, inactivity middleware
+├── core/
+│   ├── models/              # Catalog, booking, inventory, maintenance and finance models
+│   ├── services/            # Shared domain rules and report queries
+│   ├── permissions.py       # Reusable access checks
+│   ├── management/commands/
+│   │   └── seed_demo.py    # Repeatable local demonstration data
+│   └── migrations/         # Domain schema baseline
+├── customer/                # Discovery, availability, quotes and reservations
+├── owner/                   # Catalog, team, operations, finance and CSV/PDF reporting
+├── staff/                   # Assigned-facility booking and operations workspace
+├── super_admin/             # Facility review and platform reports
+├── templates/               # Public, account and role pages; shared components
+├── static/                  # Stylesheets, images and JavaScript
+├── docs/DATABASE.md         # Schema and database behavior
+├── .env.example            # Environment variable template
+├── requirements.txt        # Pinned Python dependencies
+└── manage.py               # Django command entry point
 ```
 
-On a fresh installation run the following SQL, substituting a unique local password privately. If the database or account already exists, inspect it before making changes. The second grant permits Django to create and remove its isolated test database. Backslashes escape wildcard underscores in database-level grants.
+Account migrations live in `accounts/migrations/`. Tests are colocated with the applications they exercise.
+
+</details>
+
+## Database design
+
+`accounts.User` is the custom email-based user model. Facilities own turfs, inventory items and expenses. Booking, pricing and maintenance records relate to turfs, while payments relate to bookings and stock movements relate to inventory items. `StaffAssignment` links a Staff account to a facility. The diagram shows the domain foreign keys, including optional facility reviewers and optional customer accounts for manual bookings. [Database contract](docs/DATABASE.md)
+
+```mermaid
+erDiagram
+    USER ||--o{ FACILITY : owns
+    USER |o--o{ FACILITY : reviews
+    FACILITY ||--o{ TURF : contains
+    TURF ||--o{ PRICING_RULE : has
+    FACILITY ||--o{ STAFF_ASSIGNMENT : scopes
+    USER ||--o{ STAFF_ASSIGNMENT : receives
+    USER ||--o{ STAFF_ASSIGNMENT : assigns
+    TURF ||--o{ BOOKING : reserved_for
+    USER |o--o{ BOOKING : customer_for
+    USER ||--o{ BOOKING : creates
+    BOOKING ||--o{ PAYMENT : has
+    USER ||--o{ PAYMENT : records
+    FACILITY ||--o{ EXPENSE : incurs
+    USER ||--o{ EXPENSE : enters
+    FACILITY ||--o{ INVENTORY_ITEM : stocks
+    INVENTORY_ITEM ||--o{ INVENTORY_TRANSACTION : tracks
+    USER ||--o{ INVENTORY_TRANSACTION : logs
+    TURF ||--o{ MAINTENANCE_RECORD : scheduled_for
+    USER ||--o{ MAINTENANCE_RECORD : schedules
+```
+
+## Installation and setup
+
+Use Git, Python 3.13 and a local MySQL 8 server. Run the commands from the repository root.
+
+```bash
+git clone https://github.com/daw159/TurfMATE_Django.git
+cd TurfMATE_Django
+```
+
+### Windows · PowerShell
+
+Install and start MySQL Server and make its client available on `PATH`. Use the Windows Python launcher to create the environment.
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+mysql -u root -p
+```
+
+If local policy blocks script activation, use `.\.venv\Scripts\python.exe` in place of `python` for the Python commands.
+
+### Ubuntu · Bash
+
+Install MySQL and the build tools used by mysqlclient. Have Python 3.13, its `venv` support and matching development headers installed for your Ubuntu release.
+
+```bash
+sudo apt update
+sudo apt install mysql-server build-essential pkg-config default-libmysqlclient-dev
+sudo systemctl start mysql
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+sudo mysql
+```
+
+### MySQL and environment
+
+In the MySQL administrative shell, create a dedicated local database and account. Replace the SQL password placeholder before running it, then use the same value in `.env`. The second grant is for the disposable database Django creates and drops during testing.
 
 ```sql
-CREATE DATABASE turfmate_django CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-CREATE USER 'turfmate_dev'@'127.0.0.1' IDENTIFIED BY '<local password>';
-GRANT ALL ON `turfmate\_django`.* TO 'turfmate_dev'@'127.0.0.1';
-GRANT ALL ON `test\_turfmate\_django`.* TO 'turfmate_dev'@'127.0.0.1';
+CREATE DATABASE turfmate_django CHARACTER SET utf8mb4;
+CREATE USER 'turfmate_dev'@'127.0.0.1' IDENTIFIED BY '<choose-a-local-password>';
+GRANT ALL PRIVILEGES ON `turfmate\_django`.* TO 'turfmate_dev'@'127.0.0.1';
+GRANT ALL PRIVILEGES ON `test\_turfmate\_django`.* TO 'turfmate_dev'@'127.0.0.1';
 ```
 
-Set DB_HOST=127.0.0.1, DB_PORT=3306, DB_NAME=turfmate_django and DB_USER=turfmate_dev in .env. Use a dedicated database separate from PHP. The homepage reuses the PHP stylesheet, hero, sports cards, photos and booking walkthrough. Management roles have protected workspaces. Customers sign in to the main website.
+| Variable | Local setting |
+| --- | --- |
+| `SECRET_KEY` | Required. Generate and store a unique value locally. |
+| `DEBUG` | Set `True` for this local HTTP walkthrough. |
+| `ALLOWED_HOSTS` | `localhost,127.0.0.1` |
+| `DB_NAME`, `DB_USER` | `turfmate_django`, `turfmate_dev` for the example grants above |
+| `DB_PASSWORD` | The local MySQL account password you chose |
+| `DB_HOST`, `DB_PORT` | `127.0.0.1`, `3306` for the example local server |
+| `DEMO_PASSWORD` | Set a local password before the first seed if you want to sign in with the demo accounts. |
 
-## Initialize and run
-
-From the project directory, run these commands in PowerShell with the local database and test grants configured.
-
-```powershell
-.\.venv\Scripts\python manage.py check
-.\.venv\Scripts\python manage.py migrate
-.\.venv\Scripts\python manage.py seed_demo
-.\.venv\Scripts\python manage.py seed_demo
-.\.venv\Scripts\python manage.py makemigrations --check --dry-run
-.\.venv\Scripts\python manage.py test
-.\.venv\Scripts\python manage.py runserver
+```bash
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
-Open http://127.0.0.1:8000/. The seed creates customer, owner, staff and super_admin users at the demo.example domain, an approved Lahore facility with two turfs, a Saturday overnight booking, an advance, inventory, a purchase, maintenance and an expense. To enable demo passwords, set DEMO_PASSWORD privately in .env before the first seed. Without it, accounts have unusable passwords. Subsequent runs preserve passwords and existing record values. The application super_admin role does not grant Django technical admin access.
+> [!IMPORTANT]
+> Copy `.env.example` only during initial setup. Keep `.env`, generated keys, local passwords and database dumps out of Git.
 
-The full test suite requires MySQL and creates a separate test database. Access-denied error 1045 means the configured MySQL account, password or host grant needs attention. Check DB_PASSWORD locally without sharing its value.
+### Seed and run
 
-## Accounts
+```bash
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver
+```
 
-Use the homepage links to register as a customer or owner, or sign in with an existing email. Profile editing covers name and phone. Password changes require the current password. Accounts flagged for a temporary password must change it before accessing their portal. Sessions expire after 30 minutes of inactivity.
+Open `http://127.0.0.1:8000/`. `seed_demo` runs inside a transaction, creates the four demo users and sample facility data, and preserves values on existing records. New demo accounts receive unusable passwords if `DEMO_PASSWORD` is unset. Set it before the first run on a fresh development database, or use Django's `changepassword` command for an existing demo account.
 
-Login accepts up to ten submissions per client IP in each five-minute window. The local development server uses Django's in-memory cache, so counters reset on restart and are per process. Use a shared cache and configure the trusted proxy/client IP boundary before running multiple workers. Test secure cookies over HTTPS outside local DEBUG mode.
+## Security and data privacy
 
-## Facilities and turfs
+- Django hashes passwords and manages sessions. Login uses email, includes throttling, and supports an inactivity timeout. All four portals use CSRF-protected POST logout and return to the public homepage.
+- Views enforce role permissions and scope object queries by ownership, active staff assignment or booking customer. Form choices and report exports follow the same access boundaries. Archived records preserve operational history.
+- Forms validate input and services enforce business rules before writes. Atomic transactions, row locks and MySQL constraints protect booking conflicts, inventory changes and linked booking advances. Monetary values use decimal arithmetic.
+- Keep local secrets and database dumps private. Use disposable demo data for walkthroughs and redact personal or financial details from any screenshots or exported examples you share.
 
-Owners manage facilities and turfs from their navigation. Use the Archived tab to restore a record. Archiving a facility hides its turfs. Restoring the facility leaves individually archived turfs in the Archived tab. A turf keeps its original facility to preserve the links used by historical records.
+## Testing and verification
 
-New facilities and changes to facility name, owner or address require approval. Super Admins use Facility approvals to review, reject or suspend a facility. Customers and visitors can explore the approved, active catalog from the homepage.
+**Verified on Python 3.13.0 and MySQL 8.0.43** — the full suite passed **124 tests**. Django system checks reported zero issues and the migration consistency check found no changes.
 
-## Pricing
+```bash
+python manage.py test --noinput
+python manage.py check
+python manage.py makemigrations --check --dry-run
+git diff --check
+```
 
-Sign in as an owner and select **Pricing** in the workspace. Choose a turf from **Select Turf**. In **Set Pricing Schedule**, customize the suggested slots, set weekday and weekend prices, and mark which days count as weekends. Friday, Saturday, and Sunday are selected on a new draft. Remove any suggested slots you do not want to use. Saving adds the submitted slots as day-specific rules and preserves existing rules. Use **Individual Pricing Rules** below the schedule editor to edit, deactivate, or remove saved rates. Save changes before running a price preview.
+The suite exercises role restrictions, catalog visibility, pricing boundaries, reservations and conflicts, stock and maintenance, finance calculations, report filtering and exports, and all-role logout. M11 browser checks used Microsoft Edge to exercise all four role workflows, including all seven owner report types in both CSV and PDF. Responsive checks covered the public homepage, customer homepage and Explore Turfs at 320, 390, 768 and 1440 pixels, plus role navigation and the Owner Current/Archived tabs.
 
-For a smoke test with demo data, preview **Cricket One** from Saturday 23:30 to Sunday 00:30 in Asia/Karachi. The total is PKR 2,400.00 with the seeded schedule. Add an active Sunday rule for 01:00–03:00 to verify that the overlap is rejected and the saved schedule is preserved. Run `python manage.py test core.test_pricing owner.tests` in the project virtual environment against MySQL for focused verification. See [the pricing service contract](docs/DATABASE.md#pricing-service-m04).
+## Git collaboration
 
-## Bookings
+Use a focused feature branch from an updated base, keep commits scoped by concern, and open a pull request with the change summary and verification results. Include browser evidence for UI changes and note any schema or environment impact. Review the diff and test on MySQL before merging. Share schema changes through Django migrations and keep each teammate's database and environment local.
 
-Sign in as a customer and open an eligible turf from **Explore Turfs**. Use **Quick Booking** to select consecutive hourly slots, or **Custom Booking** to enter both dates and times for partial-hour or overnight requests. Enter a contact phone and select **Book Now**. **My Bookings** shows the pending request and its saved price.
+## Known limitations and future roadmap
 
-Sign in as the turf's owner and open **Bookings**. Filter by turf, dates, or status. Open a pending booking to confirm or reject it. Use **Add Booking** for a walk-in, phone, or WhatsApp reservation. Manual bookings are saved as confirmed. Both paths accept future intervals of 30 minutes to 12 hours in Asia/Karachi.
+| Current limitation | Possible next step |
+| --- | --- |
+| Payments are recorded manually. No live gateway or automated refunds are available. | Add a gateway integration and a reconciliation and refund workflow. |
+| Booking status is visible in the portal. Automated reminders are unavailable. | Add email or messaging notifications and reminders. |
+| The demo seed creates Django sample records. Existing PHP records require a separate migration. | Design a V1 importer with validation and reconciliation. |
+| PDF layout uses the current statement fonts and formatting. | Expand language and right-to-left text support. |
+| The repository documents local academic use. | Develop CI, deployment, monitoring and backup procedures as separate work. |
 
-For a smoke test, book a future slot, confirm it as the owner, and refresh the public availability grid to check that it is booked. Create a second request and reject it to release the slot. Run `python manage.py test core.test_booking customer.tests owner.test_booking` in the project virtual environment against MySQL for focused checks, including the concurrent reservation test.
+## Academic project and contributors
 
-## Staff
+**Course context** · University Web Technologies. V1 established the PHP application; V2 continues the same academic project with Django and MySQL.
 
-As an owner, open **Staff → Add Staff**, select at least one approved, active facility, and set a temporary password. Share it privately. Staff sign in through the usual sign-in page and change the temporary password before entering their workspace. Use **Edit** to change an employee’s contact details and selected facilities. **Disable access** revokes your grants, and **Enable access** restores your eligible saved grants. Shared accounts keep their contact details and any other owner’s grants.
+| Contributor | Verified Git attribution |
+| --- | --- |
+| Muhammad Dawood | Muhammad Dawood, `daw159` |
+| Anus Toqeer | Anus Toqeer, `anus-toqeer` |
 
-For a smoke test, sign in as a new staff member, change the temporary password, and open **Bookings**. Create a manual reservation or resolve a pending request at an assigned facility. Disable access as the owner, then refresh the same staff session to verify the facility and its bookings are no longer available.
+Contributor attribution comes from the V2 repository history. [TurfMate V2 repository](https://github.com/daw159/TurfMATE_Django)
 
-## Expenses & Inventory
+---
 
-Owners open **Expenses & Inventory** for the financial, inventory and maintenance summaries. Filter the **Overview** by facility and local date range. Staff open **Inventory** or **Maintenance** from their own sidebar. Their tabs show Inventory, Stock Transactions and Maintenance.
-
-**Inventory** shows active items, low-stock items and total units. Owners also see unit costs and estimated stock value. Filter by facility, category, active status or stock status. Select **Low stock** to see active items at or below their reorder threshold, including items at zero. Search by item, category or facility. Use **Add Item** to create a zero-stock item, then **Adjust Stock** to record an opening balance. **Stock Transactions** shows movements and who recorded them.
-
-Owners manage reference unit costs, record purchases with actual unit costs, and activate or deactivate items. Assigned staff can add items, update operational details, and record usage and stock adjustments without costs. Deactivation preserves balances and movement history. See the [inventory contract](docs/DATABASE.md#inventory-m07) for scope and locking rules.
-
-Run `python manage.py test core.test_inventory` against MySQL for focused inventory checks.
-
-## Maintenance
-
-Open **Maintenance** and select **Schedule maintenance**. Choose the facility and turf, enter a description, and set the start and optional end in Asia/Karachi time. Owners can enter a maintenance cost. Assigned staff can schedule and update work at their assigned facilities. Use the record to start work, edit the schedule or mark the job complete with its end time. The dashboard includes maintenance history and filters for facility, turf, status, date range and search.
-
-Planned and in-progress work blocks customer and manual bookings during its scheduled window. Leaving the end blank blocks time from the start onward until the record stops blocking. Scheduling and rescheduling reject pending or confirmed booking conflicts. See the [maintenance contract](docs/DATABASE.md#maintenance-m08).
-
-Run `python manage.py test core.test_maintenance core.test_inventory core.test_booking` against MySQL for focused verification.
-
-## Finance
-
-On **Expenses**, select **Add Expense** and choose a facility, category, date and positive amount. Use the description to record a receipt or invoice reference. Filter and search expenses, then use **View** or **Edit** on a row.
-
-On **Bookings**, the Owner **Received** column shows net receipts and current payment status. Select **Record Payment**, enter a positive amount and method, and use the optional reference for a receipt or transfer ID. Owner manual bookings also accept an optional advance. The booking and its advance save together. Customers can see the balance and payment status for their own bookings. Staff retain booking operations at assigned facilities and have no finance access.
-
-The **Overview** distinguishes confirmed and completed booking value, gross receipts, net collections, current outstanding balances, and recorded expenses. Cash surplus is net collections less recorded expenses. Inventory value is a current estimate. Maintenance spending is the amount already recorded under the Maintenance expense category.
-
-Run `python manage.py test core.test_finance` against MySQL for focused checks. See the [finance contract](docs/DATABASE.md#finance-m09) for date bases and transaction rules.
-
-## Reports & Analytics
-
-Owners open **Reports** for booking demand, financial performance, inventory and maintenance. Choose an owned facility and a reporting period. Booking and financial reports also accept a turf. A turf filter limits bookings and payments, while expenses cover the turf's whole facility. Use **Export & Custom Reports** to preview and download CSV or PDF with the same filters. Downloads include every matching row across the preview pages. The Financial Summary contains booking balances, payment transactions, and expense transactions. Its CSV lists these as separate tables after the summary.
-
-Booking value uses the local scheduled start date. Collections use payment date and deduct refunds. Expenses use expense date. Current outstanding balances include payments and refunds from every date. Cash surplus is net collections less recorded facility expenses. Turf maintenance costs and current inventory values are separate figures.
-
-Super Admins open **Reports** for platform activity by record creation date. Customers see their own booking status totals under **My Bookings**. Staff use their existing assignment-scoped dashboard. For focused MySQL verification, run `python manage.py test owner.test_reports`.
-
-## Final integration smoke test
-
-Use separate browser sessions for each role and a local MySQL test database with demo data. Check the following at desktop and phone widths.
-
-1. As **Owner**, submit a facility. As **Super Admin**, approve it under **Facility approvals**. Return as Owner to add a turf and save and preview an overnight rate.
-2. As **Customer**, open the turf and submit a future overnight request. Verify the quote, the pending status and the rejection of an overlapping request. Confirm the booking and record a payment as Owner.
-3. As **Owner**, create a **Staff** account assigned to the facility. Sign in with the temporary password and change it. Complete the booking as Staff, then verify its completed status and payment summary in the customer's **My Bookings**. Try a booking at an unassigned facility and verify that the owner-only reports are inaccessible to Staff.
-4. Record an inventory purchase as Owner and stock usage as Staff. Schedule maintenance, verify it blocks the customer's quote, then complete it. Record an expense as Owner and reconcile the financial report with the CSV and PDF downloads for the same facility and date range.
-5. Use the keyboard to reach **Skip to content**, role navigation and scrollable tables. Check an empty filtered list, invalid form feedback, and a missing page. Set `DEBUG=False` to verify the production error pages.
+<div align="center"><strong>TurfMate · Your Game. Your Time. Your Turf.</strong></div>
