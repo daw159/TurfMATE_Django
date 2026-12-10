@@ -138,6 +138,46 @@ class InventoryTests(TestCase):
         response = self.client.get(self.url("_detail", self.item), {"page": 2})
         self.assertEqual(len(response.context["page"]), 1)
 
+    def test_active_stock_totals_filters_and_owner_only_cost(self):
+        inactive = InventoryItem.objects.create(
+            facility=self.facility, name="Archived stock", unit="pieces", quantity=50,
+            cost_per_unit=Decimal("100.00"), is_active=False,
+        )
+        response = self.client.get(self.url())
+        self.assertEqual(response.context["totals"], {"units": 7, "stock_value": Decimal("283.75")})
+        self.assertContains(response, "Estimated stock value")
+        self.assertContains(response, "Unit Cost")
+        self.assertEqual(response.context["page"][0], self.unassigned)
+        active = self.client.get(self.url(), {"activity": "active"})
+        self.assertEqual({item.pk for item in active.context["page"]}, {self.item.pk, self.unassigned.pk})
+        disabled = self.client.get(self.url(), {"activity": "inactive"})
+        self.assertEqual(list(disabled.context["page"]), [inactive])
+        self.client.force_login(self.staff)
+        staff = self.client.get(self.url(role="staff"))
+        self.assertEqual(staff.context["totals"], {"units": 5})
+        self.assertNotContains(staff, "Estimated stock value")
+        self.assertNotContains(staff, "Unit Cost")
+        self.assertNotContains(staff, "56.75")
+
+    def test_owner_section_tabs_and_staff_navigation(self):
+        names = ("operations_overview", "expenses", "inventory", "inventory_history", "maintenance")
+        overview = self.client.get(reverse("owner:operations_overview"))
+        links = [reverse(f"owner:{name}") for name in names]
+        tabs = overview.content.decode().split('<nav class="inventory-tabs"', 1)[1].split("</nav>", 1)[0]
+        self.assertEqual([tabs.index(f'href="{link}"') for link in links],
+                         sorted(tabs.index(f'href="{link}"') for link in links))
+        self.assertContains(overview, "Expenses &amp; Inventory")
+        self.assertEqual(overview.context["totals"]["stock_value"], Decimal("283.75"))
+        self.assertContains(self.client.get(links[1]), "Expenses are coming in M09")
+        self.assertContains(self.client.get(links[3]), 'aria-current="page">Stock Transactions')
+        self.client.force_login(self.staff)
+        staff = self.client.get(self.url(role="staff"))
+        self.assertNotContains(staff, ">Expenses</a>")
+        self.assertNotContains(staff, ">Overview</a>")
+        self.assertContains(staff, reverse("staff:maintenance"))
+        self.assertEqual(self.client.get(links[0]).status_code, 403)
+        self.assertEqual(self.client.get(links[1]).status_code, 403)
+
     def test_foreign_owner_and_archived_facility_isolation(self):
         for endpoint in ("_detail", "_edit", "_stock", "_deactivate"):
             self.assertEqual(self.client.get(self.url(endpoint, self.secret)).status_code, 404)

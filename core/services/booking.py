@@ -61,10 +61,17 @@ def _require_eligible(turf):
         raise ValidationError("This turf is currently unavailable for booking.")
 
 
-def _blocks(turf, start_at, end_at, *, excluding=None):
+def blocking_bookings(turf, start_at, end_at):
     bookings = Booking.objects.filter(
-        turf=turf, status__in=BLOCKING_STATUSES, start_at__lt=end_at, end_at__gt=start_at,
+        turf=turf, status__in=BLOCKING_STATUSES, end_at__gt=start_at,
     )
+    if end_at is not None:
+        bookings = bookings.filter(start_at__lt=end_at)
+    return bookings
+
+
+def _blocks(turf, start_at, end_at, *, excluding=None):
+    bookings = blocking_bookings(turf, start_at, end_at)
     if excluding is not None:
         bookings = bookings.exclude(pk=excluding)
     maintenance = MaintenanceRecord.objects.filter(
@@ -128,11 +135,11 @@ def booking_quote(turf, start_at, end_at):
     return result
 
 
-def _lock_turf(turf_id):
+def lock_turf(turf_id):
     return Turf.objects.select_related("facility").select_for_update().get(pk=turf_id)
 
 
-def _lock_operator(actor):
+def lock_operator(actor):
     if not actor.is_authenticated or not actor.is_active:
         raise PermissionDenied
     if actor.role == User.Role.STAFF:
@@ -166,13 +173,13 @@ def create_booking(*, actor, turf, start_at, end_at, customer_phone, source, cus
         customer_name = actor.name.strip() or actor.email[:150]
         status = Booking.Status.PENDING
     elif source in (Booking.Source.WALK_IN, Booking.Source.PHONE, Booking.Source.WHATSAPP):
-        actor = _lock_operator(actor)
+        actor = lock_operator(actor)
         customer = None
         status = Booking.Status.CONFIRMED
     else:
         raise ValidationError("Choose a valid booking source.")
 
-    turf = _lock_turf(turf.pk)
+    turf = lock_turf(turf.pk)
     if customer is None:
         _require_operator_access(actor, turf)
     customer_name = customer_name.strip()
@@ -191,8 +198,8 @@ def create_booking(*, actor, turf, start_at, end_at, customer_phone, source, cus
 @transaction.atomic
 def change_status(*, actor, booking, status):
     """Apply an authorized transition under the same turf lock as creation."""
-    actor = _lock_operator(actor)
-    turf = _lock_turf(booking.turf_id)
+    actor = lock_operator(actor)
+    turf = lock_turf(booking.turf_id)
     _require_operator_access(actor, turf)
     booking = Booking.objects.select_for_update().get(pk=booking.pk, turf=turf)
     if status not in TRANSITIONS.get(booking.status, ()):

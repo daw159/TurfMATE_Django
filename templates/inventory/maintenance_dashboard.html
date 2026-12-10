@@ -1,0 +1,42 @@
+{% extends "inventory/base.html" %}
+{% load static %}
+{% block inventory %}
+<header class="inventory-heading">
+    <p>Track work and reserve turf time for maintenance.</p>
+    {% if can_add %}<a class="auth-btn auth-btn--primary" href="{% url request.resolver_match.namespace|add:':maintenance_create' %}">Schedule maintenance</a>{% endif %}
+</header>
+{% include "inventory/maintenance_stats.html" %}
+<section class="inventory-card" aria-labelledby="maintenance-records">
+    <h2 id="maintenance-records">Maintenance history</h2>
+    {% include "inventory/filters.html" with filter_label="Maintenance filters" %}
+    <div class="inventory-table-wrap" tabindex="0" role="region" aria-labelledby="maintenance-records">
+        <table class="inventory-table">
+            <thead><tr>
+                <th scope="col">Description</th><th scope="col">Facility and turf</th>
+                <th scope="col">Starts</th><th scope="col">Ends</th><th scope="col">Status</th>
+                {% if owner %}<th scope="col">Cost</th>{% endif %}<th scope="col">Actions</th>
+            </tr></thead>
+            <tbody>
+            {% for record in page %}
+            <tr>
+                <td>{{ record.description }}</td><td>{{ record.turf.facility.name }}<br>{{ record.turf.name }}</td>
+                <td>{{ record.start_at|date:"d M Y, H:i" }}</td>
+                <td>{{ record.end_at|date:"d M Y, H:i"|default:"Open-ended" }}</td>
+                <td>{% include "inventory/maintenance_status.html" %}</td>
+                {% if owner %}<td>PKR {{ record.cost|floatformat:2 }}</td>{% endif %}
+                <td><a class="auth-btn auth-btn--secondary" href="{% url request.resolver_match.namespace|add:':maintenance_detail' record.pk %}">View</a></td>
+            </tr>
+            {% empty %}
+            <tr><td class="inventory-empty" colspan="{% if owner %}7{% else %}6{% endif %}">
+                {% if request.GET %}No maintenance matches these filters. Clear the filters to see more records.
+                {% elif can_add %}No maintenance has been scheduled. Select Schedule maintenance to get started.
+                {% else %}No maintenance records or turfs available to schedule.{% endif %}
+            </td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "components/pagination.html" %}
+</section>
+<script defer src="{% static 'js/maintenance.js' %}"></script>
+{% endblock %}

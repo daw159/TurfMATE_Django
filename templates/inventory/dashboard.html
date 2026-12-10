@@ -4,16 +4,10 @@
 <header class="inventory-heading">
     <p>{% if owner %}Track equipment, stock movements and reorder levels across your facilities.{% else %}Track equipment and record stock movements at your assigned facilities.{% endif %}</p>
     <div class="inventory-actions">
-        <a class="auth-btn auth-btn--secondary" href="{% url portal|add:':inventory_history' %}{% querystring page=None %}">Stock History</a>
         {% if can_add %}<a class="auth-btn auth-btn--primary" href="{% url portal|add:':inventory_create' %}"><span aria-hidden="true">＋</span> Add Item</a>{% endif %}
     </div>
 </header>
-<dl class="inventory-stats" aria-label="Inventory summary">
-    <div><dt>Total items</dt><dd>{{ stats.total }}</dd></div>
-    <div><dt>Active items</dt><dd>{{ stats.active }}</dd></div>
-    <div class="inventory-stat-low"><dt>Low-stock items</dt><dd>{{ stats.low }}</dd></div>
-    <div class="inventory-stat-out"><dt>Out of stock</dt><dd>{{ stats.out }}</dd></div>
-</dl>
+{% include "inventory/stock_stats.html" %}
 <section class="inventory-card" aria-labelledby="inventory-list">
     <h2 id="inventory-list">Inventory items</h2>
     {% include "inventory/filters.html" %}
@@ -21,7 +15,8 @@
         <table class="inventory-table inventory-items-table">
             <thead><tr>
                 <th scope="col">Item</th><th scope="col">Facility</th><th scope="col">Category</th>
-                <th scope="col">Stock</th><th scope="col">Reorder at</th><th scope="col">Status</th>
+                <th scope="col">Stock</th><th scope="col">Reorder at</th>
+                {% if owner %}<th scope="col">Unit Cost</th>{% endif %}<th scope="col">Status</th>
                 <th scope="col">Actions</th>
             </tr></thead>
             <tbody>
@@ -29,13 +24,14 @@
                 <tr>
                     <td>{{ item.name }}</td><td>{{ item.facility.name }}</td><td>{{ item.category|default:"Uncategorized" }}</td>
                     <td>{{ item.quantity }} {{ item.unit }}</td><td>{{ item.reorder_level }}</td>
+                    {% if owner %}<td>{% if item.cost_per_unit is not None %}PKR {{ item.cost_per_unit|floatformat:2 }}{% else %}—{% endif %}</td>{% endif %}
                     <td>{% include "inventory/status.html" %}</td>
                     <td><div class="inventory-actions">{% include "inventory/item_actions.html" with show_view=True %}</div></td>
                 </tr>
             {% empty %}
-                <tr><td class="inventory-empty" colspan="7">
+                <tr><td class="inventory-empty" colspan="{% if owner %}8{% else %}7{% endif %}">
                     {% if not can_add %}{% if owner %}Add a facility before creating inventory items.{% else %}You have no active facility assignments.{% endif %}
-                    {% elif request.GET.q or request.GET.facility or request.GET.category or request.GET.stock %}No items match these filters. Clear the filters to see more items.
+                    {% elif request.GET.q or request.GET.facility or request.GET.category or request.GET.stock or request.GET.activity %}No items match these filters. Clear the filters to see more items.
                     {% else %}No inventory items yet. Select Add Item to get started.{% endif %}
                 </td></tr>
             {% endfor %}

@@ -1,0 +1,6 @@
+<dl class="inventory-stats" aria-label="Inventory summary">
+    <div><dt>Active items</dt><dd>{{ stats.active }}</dd></div>
+    <div class="inventory-stat-low"><dt>Low-stock items</dt><dd>{{ stats.low }}</dd></div>
+    <div><dt>Total units</dt><dd>{{ totals.units }}</dd></div>
+    {% if owner %}<div><dt>Estimated stock value</dt><dd>PKR {{ totals.stock_value|floatformat:2 }}</dd></div>{% endif %}
+</dl>

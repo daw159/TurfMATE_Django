@@ -1,4 +1,4 @@
-<form class="inventory-filters" method="get" aria-label="Inventory filters">
+<form class="inventory-filters" method="get" aria-label="{{ filter_label|default:'Inventory filters' }}">
     {% for field in filters %}
         <div class="inventory-filter">
             <label for="{{ field.id_for_label }}">{{ field.label }}</label>

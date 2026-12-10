@@ -1,0 +1,23 @@
+{% extends "inventory/base.html" %}
+{% load static %}
+{% block inventory %}
+<section class="auth-card auth-card--register inventory-form">
+    <header class="auth-heading"><h2>{{ heading }}</h2></header>
+    {% if form.non_field_errors %}<div class="auth-notice auth-notice--error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        <div class="auth-register-grid">
+            {% for field in form %}
+                {% if field.name == "description" %}{% include "accounts/field.html" with full=True %}
+                {% else %}{% include "accounts/field.html" %}{% endif %}
+            {% endfor %}
+        </div>
+        <div class="inventory-actions">
+            <button class="auth-btn auth-btn--primary" type="submit">Save maintenance</button>
+            {% if record %}<a class="auth-btn auth-btn--secondary" href="{% url request.resolver_match.namespace|add:':maintenance_detail' record.pk %}">Back to record</a>
+            {% else %}<a class="auth-btn auth-btn--secondary" href="{% url request.resolver_match.namespace|add:':maintenance' %}">Back to maintenance</a>{% endif %}
+        </div>
+    </form>
+</section>
+<script defer src="{% static 'js/maintenance.js' %}"></script>
+{% endblock %}

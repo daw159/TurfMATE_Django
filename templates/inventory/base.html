@@ -1,14 +1,15 @@
 {% extends "workspace.html" %}
 {% load static %}
 {% block body_attributes %} class="inventory-page"{% endblock %}
-{% block title %}Inventory | TurfMate{% endblock %}
-{% block workspace_heading %}Inventory Management{% endblock %}
+{% block title %}{{ page_title }} | TurfMate{% endblock %}
+{% block workspace_heading %}{{ page_title }}{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{% static 'css/accounts.css' %}">
 <link rel="stylesheet" href="{% static 'css/inventory.css' %}">
 {% endblock %}
 {% block content %}
 <div class="inventory">
+    {% include "inventory/section_nav.html" %}
     {% include "components/catalog_messages.html" %}
     {% block inventory %}{% endblock %}
 </div>

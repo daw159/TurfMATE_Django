@@ -1,0 +1,41 @@
+{% extends "inventory/base.html" %}
+{% block inventory %}
+{% with portal=request.resolver_match.namespace %}
+<header class="inventory-heading">
+    <a class="auth-btn auth-btn--secondary" href="{% url portal|add:':maintenance' %}">Back to maintenance</a>
+    <div class="inventory-actions">
+        {% if actions %}<a class="auth-btn auth-btn--secondary" href="{% url portal|add:':maintenance_edit' record.pk %}">Edit</a>{% endif %}
+        {% if "in_progress" in actions %}
+        <form method="post" action="{% url portal|add:':maintenance_status' record.pk 'in_progress' %}">
+            {% csrf_token %}
+            <button class="auth-btn auth-btn--primary" type="submit">Start work</button>
+        </form>
+        {% endif %}
+    </div>
+</header>
+<section class="inventory-card maintenance-detail">
+    <h2>{{ record.description }}</h2>
+    <dl class="inventory-details">
+        <div><dt>Facility</dt><dd>{{ record.turf.facility.name }}</dd></div>
+        <div><dt>Turf</dt><dd>{{ record.turf.name }}</dd></div>
+        <div><dt>Starts (PKT)</dt><dd>{{ record.start_at|date:"d M Y, H:i" }}</dd></div>
+        <div><dt>Ends (PKT)</dt><dd>{{ record.end_at|date:"d M Y, H:i"|default:"Open-ended" }}</dd></div>
+        <div><dt>Status</dt><dd>{% include "inventory/maintenance_status.html" %}</dd></div>
+        {% if owner %}<div><dt>Maintenance cost</dt><dd>PKR {{ record.cost|floatformat:2 }}</dd></div>{% endif %}
+        <div><dt>Recorded by</dt><dd>{{ record.created_by }}</dd></div>
+        <div><dt>Recorded on</dt><dd>{{ record.created_at|date:"d M Y, H:i" }}</dd></div>
+    </dl>
+</section>
+{% if completion %}
+<section class="inventory-card">
+    <h2>Complete maintenance</h2>
+    <form method="post" action="{% url portal|add:':maintenance_status' record.pk 'completed' %}" class="auth-form maintenance-completion">
+        {% csrf_token %}
+        {% if completion.non_field_errors %}<div class="auth-notice auth-notice--error" role="alert">{{ completion.non_field_errors }}</div>{% endif %}
+        {% include "accounts/field.html" with field=completion.end_at %}
+        <button class="auth-btn auth-btn--primary" type="submit">Mark complete</button>
+    </form>
+</section>
+{% endif %}
+{% endwith %}
+{% endblock %}

@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
-from django.db.models import Case, Count, F, Q, Value, When
+from django.db.models import Case, Q, Value, When
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path
 from django.views.decorators.http import require_http_methods, require_safe
@@ -12,18 +12,18 @@ from core.models import InventoryTransaction
 from core.permissions import role_required
 from core.services import inventory
 
-LOW_STOCK = Q(is_active=True, quantity__lte=F("reorder_level"))
-
-
 def _items(actor):
-    return inventory.inventory_items(actor).select_related("facility").annotate(
+    items = inventory.inventory_items(actor).select_related("facility").annotate(
         stock_status=Case(
             When(is_active=False, then=Value("inactive")),
             When(quantity=0, then=Value("out")),
-            When(LOW_STOCK, then=Value("low")),
+            When(inventory.LOW_STOCK, then=Value("low")),
             default=Value("in"),
         ),
     )
+    if actor.role == User.Role.STAFF:
+        items = items.defer("cost_per_unit")
+    return items
 
 
 def _filter(request):
@@ -45,9 +45,12 @@ def _filter(request):
 
 
 def _stock_filter(items, filters):
+    activity = filters.cleaned_data.get("activity")
+    if activity:
+        items = items.filter(is_active=activity == "active")
     status = filters.cleaned_data.get("stock")
     if status == "low":
-        return items.filter(LOW_STOCK)
+        return items.filter(inventory.LOW_STOCK)
     if status:
         return items.filter(stock_status=status)
     return items
@@ -64,7 +67,8 @@ def _movements(request, items):
 
 def _render(request, template, **context):
     return render(request, f"inventory/{template}.html", {
-        "kind": "inventory", "owner": request.user.role == User.Role.OWNER, **context,
+        "kind": "inventory", "section_tab": "inventory", "page_title": "Inventory",
+        "owner": request.user.role == User.Role.OWNER, **context,
     })
 
 
@@ -80,19 +84,19 @@ def _validation_errors(form, error):
 @require_safe
 def dashboard(request):
     items, facilities, filters = _filter(request)
-    stats = items.aggregate(total=Count("pk"), active=Count("pk", filter=Q(is_active=True)),
-                            low=Count("pk", filter=LOW_STOCK), out=Count("pk", filter=Q(is_active=True, quantity=0)))
+    stats, totals = inventory.inventory_statistics(items, include_cost=request.user.role == User.Role.OWNER)
     rows = _stock_filter(items, filters).order_by(
-        Case(When(LOW_STOCK, then=Value(0)), default=Value(1)), "name", "pk",
+        Case(When(inventory.LOW_STOCK, then=Value(0)), default=Value(1)), "name", "pk",
     )
-    return _render(request, "dashboard", stats=stats, filters=filters, can_add=facilities.exists(),
+    return _render(request, "dashboard", stats=stats, totals=totals, filters=filters, can_add=facilities.exists(),
                    page=Paginator(rows, 20).get_page(request.GET.get("page")))
 
 
 @require_safe
 def history(request):
     items, _, filters = _filter(request)
-    return _render(request, "history", filters=filters, page=_movements(request, _stock_filter(items, filters)))
+    return _render(request, "history", section_tab="stock", page_title="Stock Transactions",
+                   filters=filters, page=_movements(request, _stock_filter(items, filters)))
 
 
 @require_safe
