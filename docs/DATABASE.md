@@ -63,3 +63,11 @@ Owners provision staff with a hashed temporary password and assign approved, act
 Staff operations require an active account, a changed temporary password, an active grant issued by the facility’s current owner, and an approved, active, unarchived facility with an active owner. Staff detail, availability, and quote routes check grants on each request. The public browse lists show the same venue cards to every visitor. Grant changes and staff booking writes lock the staff account first. Booking writes then use the M05 turf lock and recheck access before writing.
 
 Assigned staff can preview prices, create confirmed manual reservations, and apply the M05 status transitions. The staff portal shows operational counts and booking details. Historical booking totals, owner reports, and payments stay in their respective authorized portals.
+
+## Inventory (M07)
+
+Inventory uses the existing item and transaction schema. New items start at zero. Stock changes record a signed delta, responsible user, and optional notes. The shared inventory service locks the item, rechecks facility access, then writes the balance and movement in one transaction. Staff mutations first lock the staff account as in M06. Stock movements require an active item and a nonnegative resulting balance. Reference item costs and recorded purchase costs are independent.
+
+Owners have access at their own unarchived facilities. Staff use the M06 assignment and facility checks for all reads and writes. The PHP staff stock-in operation maps to a positive adjustment because the Django purchase contract requires an actual unit cost. Owners can record purchases with that cost. Staff cannot see or edit costs, record purchases, or toggle activation. Stock entries create no expenses.
+
+Items keep their original facility so movement history retains its facility and access scope. Owners can deactivate and reactivate items. Deactivation preserves item balances and movement history. Dashboard counts reflect facility, category, and search filters. The stock-status filter narrows the rows and the low-stock count includes active items at zero.
