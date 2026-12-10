@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Q, Sum
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
@@ -118,6 +119,15 @@ class ReviewForm(forms.Form):
 @require_safe
 def facilities(request):
     rows = Facility.objects.filter(deleted_at__isnull=True).select_related("owner", "reviewer")
+    owner = None
+    if "owner" in request.GET:
+        owner_field = forms.IntegerField(min_value=1, max_value=2**63 - 1)
+        try:
+            owner_id = owner_field.clean(request.GET["owner"])
+        except forms.ValidationError as error:
+            raise Http404 from error
+        owner = get_object_or_404(User, pk=owner_id, role=User.Role.OWNER)
+        rows = rows.filter(owner=owner)
     status = request.GET.get("status", "")
     query = request.GET.get("q", "").strip()[:100]
     if status:
@@ -126,7 +136,7 @@ def facilities(request):
         rows = rows.filter(Q(name__icontains=query) | Q(city__icontains=query) | Q(owner__name__icontains=query))
     return render(request, "super_admin/facilities.html", {
         "page": Paginator(rows.order_by("-created_at", "-pk"), 24).get_page(request.GET.get("page")),
-        "statuses": Status.choices, "status": status, "query": query,
+        "statuses": Status.choices, "status": status, "query": query, "facility_owner": owner,
     })
 
 

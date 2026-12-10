@@ -1,0 +1,89 @@
+{% extends "workspace.html" %}
+{% load static %}
+{% block title %}{{ title }} | TurfMate{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/m03/account-management.css' %}">{% endblock %}
+{% block content %}
+<div class="management-messages">{% include "components/catalog_messages.html" %}</div>
+<section class="panel account-management" aria-labelledby="account-list-heading">
+    <div class="panel-heading">
+        <h2 id="account-list-heading">{% if owners_only %}Registered owners{% else %}Platform accounts{% endif %}</h2>
+        <p>{{ page.paginator.count }} result{{ page.paginator.count|pluralize }}</p>
+    </div>
+    <form class="management-filters" method="get">
+        {% for field in filters %}
+            <div class="management-field">
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <div class="management-filter-actions">
+            <button class="management-button" type="submit">Apply Filters</button>
+            <a class="management-button secondary" href="{% url listing_url %}">Clear Filters</a>
+        </div>
+    </form>
+    <p class="management-scroll-hint">Scroll the table to see more columns.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="account-list-heading">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">ID</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Phone</th>
+                    {% if not owners_only %}<th scope="col">Role</th>{% endif %}
+                    <th scope="col">Status</th><th scope="col">Registered</th>
+                    {% if owners_only %}<th scope="col">Facilities</th>{% endif %}
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for account in page %}
+                <tr>
+                    <td>#{{ account.pk }}</td>
+                    <td>{{ account.name }}</td>
+                    <td>{{ account.email }}</td>
+                    <td class="management-nowrap">{{ account.phone|default:"—" }}</td>
+                    {% if not owners_only %}<td>{{ account.get_role_display }}</td>{% endif %}
+                    <td>
+                        {% if account.is_active %}
+                            <span class="status status-approved">Active</span>
+                        {% else %}
+                            <span class="status">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td class="management-nowrap">{{ account.date_joined|date:"d M Y" }}</td>
+                    {% if owners_only %}
+                    <td class="management-nowrap">{{ account.facility_count }} total<br>{{ account.approved_count }} approved</td>
+                    {% endif %}
+                    <td>
+                        <div class="management-row-actions">
+                            {% if owners_only %}
+                                <a class="management-button secondary" href="{% url 'super_admin:facilities' %}?owner={{ account.pk }}" aria-label="View facilities for {{ account.name }}">View Facilities</a>
+                            {% endif %}
+                            {% if account.pk == user.pk or account.role == 'super_admin' or account.is_superuser %}
+                                <span>Protected</span>
+                            {% else %}
+                                <form method="post" action="{% url status_url account.pk %}{% querystring %}"
+                                      data-confirm="{% if account.is_active %}Deactivate{% else %}Activate{% endif %} the account for {{ account.name }}?">
+                                    {% csrf_token %}
+                                    <button class="management-button{% if account.is_active %} danger{% endif %}" type="submit" name="status"
+                                            value="{% if account.is_active %}inactive{% else %}active{% endif %}">
+                                        {% if account.is_active %}Deactivate{% else %}Activate{% endif %}
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td class="empty-row" colspan="8">
+                    {% if has_filters %}No accounts match these filters.
+                    {% elif owners_only %}No owners have registered yet.
+                    {% else %}No platform accounts found.{% endif %}
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "components/pagination.html" %}
+</section>
+<script src="{% static 'js/account-management.js' %}" defer></script>
+{% endblock %}

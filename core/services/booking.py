@@ -57,7 +57,8 @@ def validate_phone(phone):
 def _require_eligible(turf):
     facility = turf.facility
     if (turf.status != Turf.Status.ACTIVE or turf.deleted_at or facility.deleted_at
-            or not facility.is_active or facility.approval_status != Facility.ApprovalStatus.APPROVED):
+            or not facility.is_active or not facility.owner.is_active
+            or facility.approval_status != Facility.ApprovalStatus.APPROVED):
         raise ValidationError("This turf is currently unavailable for booking.")
 
 

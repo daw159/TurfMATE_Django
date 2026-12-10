@@ -1,6 +1,16 @@
 {% extends "super_admin/catalog_base.html" %}
 {% block approvals %}
+{% if facility_owner %}
+<div class="approval-card">
+    <h2>Facilities owned by {{ facility_owner.name }}</h2>
+    <p>{{ facility_owner.email }}</p>
+    <div class="approval-actions">
+        <a class="action-button" href="{% url 'super_admin:facilities' %}">View all facilities</a>
+    </div>
+</div>
+{% endif %}
 <form class="approval-filters" method="get">
+    {% if facility_owner %}<input type="hidden" name="owner" value="{{ facility_owner.pk }}">{% endif %}
     <label>Search facilities, cities or owners <input name="q" value="{{ query }}" maxlength="100"></label>
     <label>Approval status
         <select name="status">

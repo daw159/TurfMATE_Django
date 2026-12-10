@@ -36,8 +36,10 @@
                 <a class="nav-link{% if kind == 'inventory' %} active{% endif %}"{% if kind == 'inventory' %} aria-current="page"{% endif %} href="{% url 'staff:inventory' %}">Inventory</a>
                 <a class="nav-link{% if kind == 'maintenance' %} active{% endif %}"{% if kind == 'maintenance' %} aria-current="page"{% endif %} href="{% url 'staff:maintenance' %}">Maintenance</a>
             {% elif user.role == "super_admin" %}
-                <a class="nav-link{% if request.resolver_match.url_name == 'facilities' or request.resolver_match.url_name == 'facility_review' %} active{% endif %}"{% if request.resolver_match.url_name == 'facilities' or request.resolver_match.url_name == 'facility_review' %} aria-current="location"{% endif %} href="{% url 'super_admin:facilities' %}">Facility approvals</a>
-                <a class="nav-link{% if request.resolver_match.url_name == 'reports' %} active{% endif %}"{% if request.resolver_match.url_name == 'reports' %} aria-current="page"{% endif %} href="{% url 'super_admin:reports' %}">Reports</a>
+                <a class="nav-link{% if request.resolver_match.url_name == 'facilities' or request.resolver_match.url_name == 'facility_review' %} active{% endif %}"{% if request.resolver_match.url_name == 'facilities' or request.resolver_match.url_name == 'facility_review' %} aria-current="location"{% endif %} href="{% url 'super_admin:facilities' %}">Facility Approvals</a>
+                <a class="nav-link{% if request.resolver_match.url_name == 'owners' %} active{% endif %}"{% if request.resolver_match.url_name == 'owners' %} aria-current="page"{% endif %} href="{% url 'super_admin:owners' %}">Owner Management</a>
+                <a class="nav-link{% if request.resolver_match.url_name == 'users' %} active{% endif %}"{% if request.resolver_match.url_name == 'users' %} aria-current="page"{% endif %} href="{% url 'super_admin:users' %}">User Management</a>
+                <a class="nav-link{% if request.resolver_match.url_name == 'reports' %} active{% endif %}"{% if request.resolver_match.url_name == 'reports' %} aria-current="page"{% endif %} href="{% url 'super_admin:reports' %}">Platform Reports</a>
             {% endif %}
         </nav>
         <div class="workspace-account">
