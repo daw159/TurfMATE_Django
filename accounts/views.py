@@ -84,7 +84,7 @@ def profile(request):
         user.save(update_fields=["name", "phone"])
         messages.success(request, "Profile updated.")
         return redirect("accounts:profile")
-    return render(request, "accounts/form.html", {
+    return render(request, "accounts/profile.html", {
         "form": form, "title": "Your profile", "action": "Save profile",
         "layout": account_layout(request.user),
     })

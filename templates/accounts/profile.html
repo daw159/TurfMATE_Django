@@ -1,0 +1,58 @@
+{% extends layout|default:"base.html" %}
+{% load static %}
+{% block title %}Your profile | TurfMate{% endblock %}
+{% block body_attributes %} class="accounts-page{% if not layout %} accounts-page--public{% endif %}"{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/accounts.css' %}">{% endblock %}
+{% block content %}
+<div class="auth-container profile-container{% if layout %} auth-container--workspace{% endif %}">
+    <div class="profile-layout">
+        {% if not layout %}<h1>Your profile</h1>{% endif %}
+        {% with display_name=user.name|default:user.email %}
+        <section class="profile-identity profile-identity--{{ user.role }}" aria-label="Signed-in account">
+            <span class="auth-avatar" aria-hidden="true">{{ display_name|first|upper }}</span>
+            <div class="auth-account-copy"><strong>{{ display_name }}</strong><span>{{ user.email }}</span></div>
+            <span class="auth-role-badge">{{ user.get_role_display }}</span>
+        </section>
+        {% endwith %}
+        {% for message in messages %}<p class="auth-notice auth-notice--success profile-feedback" role="status">{{ message }}</p>{% endfor %}
+        <section class="auth-card profile-card">
+            <header class="auth-heading">
+                <h2>Contact details</h2>
+                <p>{% if user.role == "customer" %}Keep your name and booking contact number current.
+                    {% elif user.role == "owner" %}Manage the contact details for your owner account.
+                    {% elif user.role == "staff" %}Keep your contact details current for your venue team.
+                    {% else %}Manage the contact details for your platform administration account.{% endif %}</p>
+            </header>
+            {% if form.non_field_errors %}<div class="auth-notice auth-notice--error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            <form class="auth-form" method="post">
+                {% csrf_token %}
+                {% for field in form %}{% include "accounts/field.html" %}{% endfor %}
+                <button class="auth-btn auth-btn--primary" type="submit">{{ action }}</button>
+            </form>
+        </section>
+        <section class="auth-card profile-card">
+            <header class="auth-heading"><h2>Account security</h2></header>
+            <a class="auth-security-action" href="{% url 'accounts:password_change' %}">
+                <span class="auth-action-icon" aria-hidden="true"><span class="auth-lock"></span></span>
+                <span class="auth-security-copy"><strong>Change password</strong><small>Update the password you use to sign in.</small></span>
+                <span class="auth-chevron" aria-hidden="true">›</span>
+            </a>
+            <nav class="profile-links" aria-label="Profile shortcuts">
+                {% if user.role == "customer" %}
+                    <a href="{% url 'customer:bookings' %}">My Bookings <span aria-hidden="true">→</span></a>
+                    <a href="{% url 'customer:turfs' %}">Explore Turfs <span aria-hidden="true">→</span></a>
+                {% elif user.role == "owner" %}
+                    <a href="{% url 'owner:facilities' %}">Manage facilities <span aria-hidden="true">→</span></a>
+                    <a href="{% url 'owner:reports' %}">Reports <span aria-hidden="true">→</span></a>
+                {% elif user.role == "staff" %}
+                    <a href="{% url 'staff:facilities' %}">Assigned facilities <span aria-hidden="true">→</span></a>
+                    <a href="{% url 'staff:maintenance' %}">Maintenance <span aria-hidden="true">→</span></a>
+                {% else %}
+                    <a href="{% url 'super_admin:facilities' %}">Facility approvals <span aria-hidden="true">→</span></a>
+                    <a href="{% url 'super_admin:reports' %}">Platform reports <span aria-hidden="true">→</span></a>
+                {% endif %}
+            </nav>
+        </section>
+    </div>
+</div>
+{% endblock %}

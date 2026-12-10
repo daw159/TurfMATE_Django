@@ -151,7 +151,7 @@
 .auth-add-icon { width: 23px; height: 23px; font-size: 17px; }
 
 .auth-requirements { padding: 12px 13px; border: 1px solid var(--auth-border); border-radius: 10px; background: #f7fbf8; }
-.auth-requirements h3 { margin: 0 0 8px; color: var(--auth-dark); font-size: 13px; }
+.auth-requirements > p { margin: 0 0 8px; color: var(--auth-dark); font-size: 13px; font-weight: 700; }
 .auth-requirements ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .auth-requirements li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 6px; align-items: start; font-size: 12px; line-height: 1.4; }
 .auth-check-icon { display: grid; place-items: center; height: 16px; border-radius: 50%; background: #e7f0ea; color: var(--auth-green); font-weight: 800; }
@@ -217,6 +217,44 @@
 .auth-account-copy > span { color: var(--auth-muted); font-size: 13px; }
 .auth-role-badge { border-radius: 50px; padding: 4px 9px; background: #e0f1e6; color: var(--auth-dark); font-size: 12px; font-weight: 750; }
 .auth-security-action { flex-wrap: nowrap; margin-top: 16px; color: var(--auth-dark); }
+
+.profile-container { padding-inline: 0; }
+.profile-container:not(.auth-container--workspace) { padding-inline: 18px; }
+.profile-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    width: min(100%, 960px);
+}
+.profile-layout > :is(h1, .profile-identity, .profile-feedback) { grid-column: 1 / -1; margin: 0; }
+.profile-layout > h1 { font-size: clamp(25px, 4vw, 38px); }
+.profile-identity {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 15px;
+    padding: clamp(16px, 3vw, 26px);
+    border-radius: 14px;
+    background: #173e2e;
+    color: #fff;
+    overflow-wrap: anywhere;
+}
+.profile-identity--owner { background: #194733; }
+.profile-identity--staff { background: #225346; }
+.profile-identity--super_admin { background: #243e42; }
+.profile-identity .auth-account-copy strong { font-size: clamp(18px, 3vw, 24px); }
+.profile-identity .auth-account-copy > span { color: #e0ede5; }
+.profile-identity .auth-role-badge { background: #eef7f1; color: #184c34; }
+.profile-card { width: 100%; padding: clamp(16px, 3vw, 26px); }
+.profile-card .auth-heading h2 { font-size: 20px; }
+.profile-card .auth-security-action { margin-top: 0; }
+.profile-links { display: grid; gap: 0; margin-top: 14px; }
+.profile-links a { display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; border-top: 1px solid #e1ebe4; color: #18543a; font-weight: 650; font-size: 13px; }
+.profile-links a:hover { text-decoration: underline; }
+@media (max-width: 850px) {
+    .profile-layout { grid-template-columns: minmax(0, 1fr); }
+}
 .auth-chevron { margin-left: auto; font-size: 22px; }
 .auth-lock { position: relative; width: 13px; height: 10px; margin-top: 5px; border: 1.5px solid currentColor; border-radius: 2px; }
 .auth-lock::before { content: ""; position: absolute; bottom: 100%; left: 2px; width: 6px; height: 6px; border: 1.5px solid currentColor; border-bottom: 0; border-radius: 5px 5px 0 0; }
