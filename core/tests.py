@@ -8,7 +8,8 @@ from django.views import defaults
 class FoundationTests(SimpleTestCase):
     def test_homepage_assets(self):
         response = self.client.get(reverse("core:home"))
-        self.assertContains(response, "Find Your Turf.")
+        self.assertContains(response, "Find and Book")
+        self.assertContains(response, "Your Turf.")
         self.assertContains(response, 'href="#main-content"')
         for asset in ("css/style.css", "images/cricket.jpg", "images/football.jpg", "images/padel.jpg"):
             self.assertIsNotNone(finders.find(asset))
