@@ -27,9 +27,11 @@
                 <a class="nav-link{% if kind == 'pricing' %} active{% endif %}" href="{% url 'owner:pricing' %}">Pricing</a>
                 <a class="nav-link{% if kind == 'bookings' %} active{% endif %}" href="{% url 'owner:bookings' %}">Bookings</a>
                 <a class="nav-link{% if kind == 'staff' %} active{% endif %}" href="{% url 'owner:staff' %}">Staff</a>
+                <a class="nav-link{% if kind == 'inventory' %} active{% endif %}"{% if kind == 'inventory' %} aria-current="page"{% endif %} href="{% url 'owner:inventory' %}">Inventory</a>
             {% elif user.role == "staff" %}
                 <a class="nav-link{% if kind == 'bookings' %} active{% endif %}" href="{% url 'staff:bookings' %}">Bookings</a>
                 <a class="nav-link{% if kind == 'facilities' %} active{% endif %}"{% if kind == 'facilities' %} aria-current="page"{% endif %} href="{% url 'staff:facilities' %}">Facilities &amp; Pricing</a>
+                <a class="nav-link{% if kind == 'inventory' %} active{% endif %}"{% if kind == 'inventory' %} aria-current="page"{% endif %} href="{% url 'staff:inventory' %}">Inventory</a>
             {% elif user.role == "super_admin" %}
                 <a class="nav-link{% if request.resolver_match.namespace == 'super_admin' and request.resolver_match.url_name != 'dashboard' %} active{% endif %}" href="{% url 'super_admin:facilities' %}">Facility approvals</a>
             {% endif %}
