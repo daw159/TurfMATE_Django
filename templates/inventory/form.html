@@ -1,0 +1,29 @@
+{% extends "inventory/base.html" %}
+{% block inventory %}
+<div class="auth-container auth-container--workspace">
+<section class="auth-card auth-card--register inventory-form">
+    <header class="auth-heading">
+        <h2>{{ heading }}</h2>
+        {% if stock %}<p>{{ item.name }} · {{ item.facility.name }} · {{ item.quantity }} {{ item.unit }} available</p>
+        {% elif item %}<p>Update item details for {{ item.facility.name }}.</p>
+        {% else %}<p>Set the item’s details and reorder threshold. Record opening stock after creating the item.</p>{% endif %}
+    </header>
+    {% if form.non_field_errors %}<div class="auth-notice auth-notice--error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        <div class="auth-register-grid">
+            {% for field in form %}
+                {% if field.name == "notes" %}{% include "accounts/field.html" with full=True %}
+                {% else %}{% include "accounts/field.html" %}{% endif %}
+            {% endfor %}
+        </div>
+        {% if stock %}<p class="auth-field-help">Review the quantity and movement type before confirming. The movement is saved in stock history.</p>{% endif %}
+        <div class="inventory-actions">
+            <button class="auth-btn auth-btn--primary" type="submit">{{ submit_label }}</button>
+            {% if item %}<a class="auth-btn auth-btn--secondary" href="{% url request.resolver_match.namespace|add:':inventory_detail' item.pk %}">Cancel</a>
+            {% else %}<a class="auth-btn auth-btn--secondary" href="{% url request.resolver_match.namespace|add:':inventory' %}">Cancel</a>{% endif %}
+        </div>
+    </form>
+</section>
+</div>
+{% endblock %}

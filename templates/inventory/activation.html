@@ -1,0 +1,17 @@
+{% extends "inventory/base.html" %}
+{% block inventory %}
+<div class="auth-container auth-container--workspace">
+<section class="auth-card inventory-form">
+    <header class="auth-heading">
+        <h2>{% if active %}Activate item{% else %}Deactivate item{% endif %}</h2>
+        <p>{{ item.name }} · {{ item.facility.name }}</p>
+    </header>
+    <p>{% if active %}This item will accept new stock movements.{% else %}Deactivation pauses new stock movements and preserves the stock balance and history.{% endif %}</p>
+    <form method="post" class="inventory-actions">
+        {% csrf_token %}
+        <button class="auth-btn auth-btn--primary" type="submit">{% if active %}Confirm activation{% else %}Confirm deactivation{% endif %}</button>
+        <a class="auth-btn auth-btn--secondary" href="{% url 'owner:inventory_detail' item.pk %}">Cancel</a>
+    </form>
+</section>
+</div>
+{% endblock %}

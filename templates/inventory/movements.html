@@ -1,0 +1,24 @@
+<div class="inventory-table-wrap" tabindex="0" role="region" aria-labelledby="stock-history">
+    <table class="inventory-table">
+        <thead><tr><th scope="col">Date</th>
+            {% if all_items %}<th scope="col">Item</th><th scope="col">Facility</th>{% endif %}
+            <th scope="col">Type</th><th scope="col">Change</th>
+            {% if owner %}<th scope="col">Unit cost (PKR)</th>{% endif %}
+            <th scope="col">Recorded by</th><th scope="col">Notes</th>
+        </tr></thead>
+        <tbody>
+        {% for move in page %}
+            <tr><td>{{ move.created_at|date:"j M Y, H:i" }}</td>
+                {% if all_items %}<td><a href="{% url request.resolver_match.namespace|add:':inventory_detail' move.item_id %}">{{ move.item.name }}</a></td><td>{{ move.item.facility.name }}</td>{% endif %}
+                <td>{{ move.get_kind_display }}</td>
+                <td class="inventory-change"{% if move.quantity_change > 0 %} data-positive="yes"{% endif %}>{% if move.quantity_change > 0 %}+{% endif %}{{ move.quantity_change }}</td>
+                {% if owner %}<td>{{ move.unit_cost|default_if_none:"—" }}</td>{% endif %}
+                <td>{{ move.created_by.name }}</td><td>{{ move.notes|default:"—" }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="{% if all_items and owner %}8{% elif all_items %}7{% elif owner %}6{% else %}5{% endif %}" class="inventory-empty">No stock movements to show.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "components/pagination.html" %}

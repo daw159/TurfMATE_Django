@@ -1,0 +1,5 @@
+{% with portal=request.resolver_match.namespace %}
+{% if show_view %}<a class="auth-btn auth-btn--secondary" href="{% url portal|add:':inventory_detail' item.pk %}">View</a>{% endif %}
+<a class="auth-btn auth-btn--secondary" href="{% url portal|add:':inventory_edit' item.pk %}">Edit</a>
+{% if item.is_active %}<a class="auth-btn auth-btn--secondary" href="{% url portal|add:':inventory_stock' item.pk %}">Adjust Stock</a>{% endif %}
+{% endwith %}
