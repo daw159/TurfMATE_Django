@@ -182,6 +182,17 @@ class AccountTests(TestCase):
         for url in (self.register_url, self.login_url):
             self.assertEqual(self.client.post(url).status_code, 403)
 
+    def test_logout_always_returns_each_role_to_the_public_homepage(self):
+        home = reverse("core:home")
+        for role in User.Role.values:
+            with self.subTest(role=role):
+                self.client.force_login(self.make_user(role))
+                response = self.client.post(self.logout_url, {"next": self.profile_url}, follow=True)
+                self.assertRedirects(response, home)
+                self.assertFalse(response.wsgi_request.user.is_authenticated)
+                self.assertNotIn(SESSION_KEY, self.client.session)
+                self.assertTemplateUsed(response, "index.html")
+
     def test_inactivity_extends_on_activity_and_expires_at_limit(self):
         user = self.make_user()
         self.sign_in(user)
