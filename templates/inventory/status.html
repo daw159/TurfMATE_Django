@@ -1,0 +1,1 @@
+<span class="inventory-badge" data-stock="{{ item.stock_status }}">{% if item.stock_status == "out" %}Out of stock{% elif item.stock_status == "low" %}Low stock{% elif item.stock_status == "inactive" %}Inactive{% else %}In stock{% endif %}</span>

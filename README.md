@@ -83,3 +83,11 @@ For a smoke test, book a future slot, confirm it as the owner, and refresh the p
 As an owner, open **Staff → Add Staff**, select at least one approved, active facility, and set a temporary password. Share it privately. Staff sign in through the usual sign-in page and change the temporary password before entering their workspace. Use **Edit** to change an employee’s contact details and selected facilities. **Disable access** revokes your grants, and **Enable access** restores your eligible saved grants. Shared accounts keep their contact details and any other owner’s grants.
 
 For a smoke test, sign in as a new staff member, change the temporary password, and open **Bookings**. Create a manual reservation or resolve a pending request at an assigned facility. Disable access as the owner, then refresh the same staff session to verify the facility and its bookings are no longer available.
+
+## Inventory
+
+Select **Inventory** to see item totals and reorder alerts across all accessible facilities. Filter by facility, category, or stock status, or search by item, category, or facility name. Use **Add Item** to create a zero-stock item, then **Adjust Stock** to record an opening balance. **Stock History** shows movements and who recorded them. Active items at or below their reorder threshold count as low stock, including out-of-stock items.
+
+Owners manage reference unit costs, record purchases with actual unit costs, and activate or deactivate items. Assigned staff can add items, update operational details, and record usage and stock adjustments without costs. Deactivation preserves balances and movement history. See the [inventory contract](docs/DATABASE.md#inventory-m07) for scope and locking rules.
+
+Run `python manage.py test core.test_inventory` against MySQL for focused inventory checks.

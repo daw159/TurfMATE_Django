@@ -1,0 +1,30 @@
+{% extends "inventory/base.html" %}
+{% block inventory %}
+{% with portal=request.resolver_match.namespace %}
+<header class="inventory-heading">
+    <a class="auth-btn auth-btn--secondary" href="{% url portal|add:':inventory' %}">Back to Inventory</a>
+    <div class="inventory-actions">
+        {% include "inventory/item_actions.html" %}
+        {% if owner %}
+            {% if item.is_active %}<a class="auth-btn auth-btn--secondary" href="{% url 'owner:inventory_deactivate' item.pk %}">Deactivate</a>
+            {% else %}<a class="auth-btn auth-btn--secondary" href="{% url 'owner:inventory_activate' item.pk %}">Activate</a>{% endif %}
+        {% endif %}
+    </div>
+</header>
+<section class="inventory-card">
+    <h2>{{ item.name }}</h2>
+    <dl class="inventory-details">
+        <div><dt>Facility</dt><dd>{{ item.facility.name }}</dd></div>
+        <div><dt>Category</dt><dd>{{ item.category|default:"Uncategorized" }}</dd></div>
+        <div><dt>Available stock</dt><dd>{{ item.quantity }} {{ item.unit }}</dd></div>
+        <div><dt>Reorder level</dt><dd>{{ item.reorder_level }} {{ item.unit }}</dd></div>
+        <div><dt>Status</dt><dd>{% include "inventory/status.html" %}</dd></div>
+        {% if owner %}<div><dt>Reference unit cost</dt><dd>{% if item.cost_per_unit is not None %}PKR {{ item.cost_per_unit|floatformat:2 }}{% else %}—{% endif %}</dd></div>{% endif %}
+    </dl>
+</section>
+<section class="inventory-card" aria-labelledby="stock-history">
+    <h2 id="stock-history">Stock movement history</h2>
+    {% include "inventory/movements.html" %}
+</section>
+{% endwith %}
+{% endblock %}

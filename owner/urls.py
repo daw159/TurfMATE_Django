@@ -1,5 +1,8 @@
 from django.urls import path
 
+from accounts.models import User
+from core.inventory_views import inventory_patterns
+
 from . import booking_views, staff_views, views
 
 app_name = "owner"
@@ -25,4 +28,4 @@ urlpatterns = [
     path("staff/<int:pk>/", staff_views.detail, name="staff_detail"),
     path("staff/<int:pk>/edit/", staff_views.edit, name="staff_edit"),
     path("staff/<int:pk>/access/", staff_views.access, name="staff_access"),
-]
+] + inventory_patterns(User.Role.OWNER)
