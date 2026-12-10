@@ -5,11 +5,11 @@
     {% if can_add %}<a class="auth-btn auth-btn--primary" href="{% url 'owner:expense_create' %}">Add Expense</a>{% endif %}
 </header>
 <dl class="inventory-stats" aria-label="Expense summary">
-    <div><dt>Total expenses</dt><dd>Rs. {{ stats.total|floatformat:"2g" }}</dd></div>
+    <div><dt>Total expenses</dt><dd>PKR {{ stats.total|floatformat:"2g" }}</dd></div>
     <div><dt>Expense records</dt><dd>{{ stats.count }}</dd></div>
     <div><dt>Facilities with expenses</dt><dd>{{ stats.facilities }}</dd></div>
 </dl>
-<section class="inventory-card" aria-labelledby="expense-list">
+<section class="inventory-card">
     <h2 id="expense-list">Expense records</h2>
     {% include "inventory/filters.html" with filter_label="Expense filters" %}
     <div class="inventory-table-wrap" tabindex="0" role="region" aria-labelledby="expense-list">
@@ -19,7 +19,7 @@
             <tbody>
             {% for expense in page %}
                 <tr><td>{{ expense.expense_date|date:"j M Y" }}</td><td>{{ expense.facility.name }}</td><td>{{ expense.category }}</td>
-                    <td>{{ expense.description|default:"—" }}</td><td class="finance-amount">Rs. {{ expense.amount|floatformat:"2g" }}</td>
+                    <td>{{ expense.description|default:"—" }}</td><td class="finance-amount">PKR {{ expense.amount|floatformat:"2g" }}</td>
                     <td><div class="inventory-actions"><a class="auth-btn auth-btn--secondary" href="{% url 'owner:expense_detail' expense.pk %}">View</a>
                         <a class="auth-btn auth-btn--secondary" href="{% url 'owner:expense_edit' expense.pk %}">Edit</a></div></td></tr>
             {% empty %}

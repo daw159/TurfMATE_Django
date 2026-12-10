@@ -1,6 +1,6 @@
 {% extends "inventory/base.html" %}
 {% block inventory %}
-<section class="inventory-card" aria-labelledby="stock-history">
+<section class="inventory-card">
     <h2 id="stock-history">Stock movement history</h2>
     {% include "inventory/filters.html" %}
     {% include "inventory/movements.html" with all_items=True %}
