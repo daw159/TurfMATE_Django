@@ -168,7 +168,7 @@ class InventoryTests(TestCase):
                          sorted(tabs.index(f'href="{link}"') for link in links))
         self.assertContains(overview, "Expenses &amp; Inventory")
         self.assertEqual(overview.context["totals"]["stock_value"], Decimal("283.75"))
-        self.assertContains(self.client.get(links[1]), "Expenses are coming in M09")
+        self.assertContains(self.client.get(links[1]), "Expense records")
         self.assertContains(self.client.get(links[3]), 'aria-current="page">Stock Transactions')
         self.client.force_login(self.staff)
         staff = self.client.get(self.url(role="staff"))
