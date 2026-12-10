@@ -85,6 +85,15 @@ class MaintenanceTests(TestCase):
                 self.assertContains(self.client.post(url, data), error)
         self.assertFalse(MaintenanceRecord.objects.exists())
 
+    def test_edit_form_preserves_seconds_of_existing_maintenance_window(self):
+        start = self.start.replace(second=17)
+        end = self.end.replace(second=34)
+        record = self.schedule(start_at=start, end_at=end)
+        edit = self.url("_edit", record.pk)
+        response = self.client.get(edit)
+        self.assertContains(response, f'value="{start:%Y-%m-%dT%H:%M:%S}"')
+        self.assertContains(response, f'value="{end:%Y-%m-%dT%H:%M:%S}"')
+
     def test_staff_can_operate_at_assigned_facility_and_cannot_read_or_change_cost(self):
         record = self.schedule()
         hidden_record = self.schedule(turf_id=self.second_turf.pk, description="Unassigned maintenance")

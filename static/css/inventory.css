@@ -6,6 +6,10 @@
 .inventory-heading, .inventory-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .inventory-heading { justify-content: space-between; gap: 12px; }
 .inventory-heading p { margin: 0; color: #52635b; }
+.inventory-maintenance-heading {
+    padding-bottom: 12px;
+    border-bottom: 1px solid #dce7e0;
+}
 .inventory .auth-btn { width: auto; min-height: 36px; padding: 7px 13px; font-size: .875rem; }
 .inventory .auth-btn--primary { background: #176944; color: white; }
 .inventory .auth-btn--primary:hover { background: #115536; color: white; }

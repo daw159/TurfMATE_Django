@@ -1,0 +1,469 @@
+/* Shared presentation for the public home, customer home and turf catalogue. */
+body:has(.discovery-hero) {
+    background: #f9fbfa;
+}
+
+body:has(.discovery-hero) .header-inner {
+    min-height: 72px;
+}
+
+body:has(.discovery-hero) .site-footer {
+    background: #0d362b;
+}
+
+body:has(.discovery-hero) .footer-brand {
+    color: #fff;
+}
+
+body:has(.discovery-hero) .footer-main {
+    padding-block: 32px 24px;
+}
+
+.discovery-hero {
+    background: linear-gradient(90deg, #07372cf5 0%, #0b4a37ed 39%, #0c6d4990 72%, #0d513c9c),
+        url('../images/turf-hero.png') center 51% / cover;
+    color: white;
+    overflow: hidden;
+}
+
+.discovery-hero-grid {
+    min-height: clamp(420px, 39vw, 540px);
+    display: grid;
+    grid-template-columns: minmax(0, .96fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 30px;
+    padding-block: 38px;
+}
+
+.discovery-hero--customer .discovery-hero-grid {
+    min-height: clamp(340px, 31vw, 450px);
+}
+
+.discovery-hero--explore .discovery-hero-grid {
+    min-height: clamp(290px, 26vw, 382px);
+}
+
+.discovery-copy {
+    min-width: 0;
+}
+
+.discovery-copy h1 {
+    margin: 15px 0 12px;
+    font-size: clamp(36px, 4.55vw, 68px);
+    font-weight: 850;
+    letter-spacing: -.045em;
+    line-height: 1.02;
+    overflow-wrap: anywhere;
+}
+
+.discovery-hero--explore h1,
+.discovery-hero--customer h1 {
+    font-size: clamp(34px, 4vw, 59px);
+}
+
+.discovery-copy h1 span {
+    color: #b9efcc;
+}
+
+.discovery-copy p {
+    margin: 0;
+    max-width: 46ch;
+    color: #f1fbf6;
+    font-size: clamp(14px, 1.4vw, 17px);
+}
+
+.discovery-copy .discovery-kicker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+}
+
+.discovery-kicker::before {
+    content: '';
+    width: 27px;
+    height: 2px;
+    background: currentColor;
+}
+
+.discovery-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 11px;
+    margin-top: 23px;
+}
+
+.discovery-benefits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 21px;
+    list-style: none;
+    margin: 22px 0 0;
+    padding: 0;
+    font-size: 13px;
+}
+
+.discovery-benefits li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.discovery-benefits span {
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    background: #ffffff1a;
+    color: #b9efcc;
+    font-size: 16px;
+}
+
+.discovery-panels {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding-inline: 12%;
+}
+
+.discovery-panels>div {
+    height: clamp(240px, 28vw, 410px);
+    transform: skewX(-16deg);
+    overflow: hidden;
+    border-radius: 19px;
+    border: 1px solid #d9f3e4;
+    box-shadow: 0 10px 26px #0719129c;
+    background: #0e3d2e url('../images/discovery-sports.png') left center / 300% 100% no-repeat;
+}
+
+.discovery-panels>div:nth-child(2) {
+    height: 92%;
+    align-self: center;
+    background-position: center;
+}
+
+.discovery-panels>div:nth-child(3) { background-position: right; }
+
+.discovery-hero--customer .discovery-panels>div {
+    height: clamp(220px, 23vw, 320px);
+}
+
+.discovery-hero--explore .discovery-panels>div {
+    height: clamp(195px, 19vw, 268px);
+}
+
+
+.discovery .section {
+    padding-block: clamp(32px, 4.5vw, 60px);
+}
+
+.discovery .section-heading {
+    margin-bottom: 24px;
+}
+
+.discovery .sport-card,
+.discovery .step-card,
+.discovery-catalog .catalog-card,
+.discovery-featured .catalog-card {
+    box-shadow: 0 5px 14px #183c2920;
+}
+
+.discovery .sport-card-info {
+    align-items: center;
+    padding: 13px 15px;
+}
+
+.discovery .sport-card-info>div {
+    flex: 1;
+}
+
+.discovery .sport-card h3 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.sport-photo,
+.discovery-photo {
+    overflow: hidden;
+    position: relative;
+}
+
+.discovery .sport-photo img,
+:is(.discovery-featured, .discovery-catalog) .turf-photo img,
+.reservation-photo img {
+    position: absolute;
+    inset: -39% 0 auto;
+    object-fit: cover;
+    width: 100%;
+    height: 139%;
+    object-position: center bottom;
+}
+
+.sport-photo {
+    aspect-ratio: 2 / 1;
+}
+
+.discovery .how-section {
+    background: linear-gradient(153deg, #edf7ef, #f9fcfa 55%, #e8f5ec);
+}
+
+.discovery .step-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 24px 16px;
+}
+
+.discovery .step-icon,
+.discovery-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    margin: 0;
+    border-radius: 10px;
+    color: #126643;
+    background: #e4f5ea;
+    font-size: 23px;
+}
+
+.discovery .step-number {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 1px 10px;
+    border-radius: 20px;
+    color: white;
+    background: #126643;
+}
+
+.customer-overview {
+    padding-top: 27px;
+}
+
+.discovery-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin: 0 0 28px;
+}
+
+.discovery-stats>div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid #e0eae4;
+    border-radius: 13px;
+    background: white;
+    box-shadow: 0 4px 12px #173e2e0d;
+}
+
+.discovery-stats>div>div {
+    display: flex;
+    flex-direction: column-reverse;
+    line-height: 1.3;
+}
+
+.discovery-stats dt {
+    font-size: 13px;
+    color: #4f6258;
+}
+
+.discovery-stats dd {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 850;
+}
+
+.discovery-booking-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 20px;
+}
+
+.reservation-photo {
+    width: 135px;
+    height: 88px;
+    border-radius: 9px;
+}
+
+.discovery .customer-reservation-list a {
+    display: block;
+    margin-top: 3px;
+}
+
+.discovery .customer-reservation-list li>div:nth-child(2) {
+    flex: 1;
+    min-width: 110px;
+}
+
+.discovery .customer-reservation-list p {
+    font-size: 13px;
+}
+
+.discovery-callout {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 180px;
+    padding: 24px;
+    border-radius: 14px;
+    background: radial-gradient(ellipse at bottom right, #bae6cd, transparent 55%), #eaf7ef;
+}
+
+.discovery-callout h2,
+.discovery-callout p {
+    margin: 0 0 10px;
+}
+
+.discovery-featured {
+    padding-bottom: 36px;
+}
+
+.discovery-featured>.customer-section-heading {
+    padding-inline: 0;
+}
+
+.discovery-featured .catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.discovery-featured .catalog-card {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    padding: 7px;
+}
+
+:is(.discovery-featured, .discovery-catalog) .turf-photo {
+    aspect-ratio: 2 / 1;
+    border-radius: 11px;
+}
+
+.discovery-featured .turf-photo {
+    aspect-ratio: auto;
+}
+
+:is(.discovery-featured, .discovery-catalog) .catalog-card .pad {
+    padding: 13px;
+}
+
+:is(.discovery-featured, .discovery-catalog) .catalog-card p {
+    margin: 4px 0 12px;
+}
+
+:is(.discovery-featured, .discovery-catalog) .catalog-card .between strong {
+    color: #104e34;
+}
+
+:is(.discovery-featured, .discovery-catalog) .turf-photo .chip {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    color: #164b33;
+    background: #fff;
+}
+
+.discovery-catalog .catalog-tabs {
+    padding: 0;
+    background: #edf6f1;
+    overflow: hidden;
+}
+
+.discovery-catalog .catalog-tabs a {
+    min-width: 104px;
+    text-align: center;
+    padding: 10px 16px;
+}
+
+.discovery-catalog .catalog-tabs a[aria-current] {
+    background: #115c3d;
+    color: white;
+}
+
+.discovery-catalog .catalog-heading {
+    margin-bottom: 18px;
+}
+
+.discovery-catalog .catalog-filters {
+    box-shadow: 0 4px 14px #163e2c0d;
+}
+
+.discovery-catalog .catalog-results {
+    font-size: 22px;
+    font-weight: 800;
+    color: #163e2e;
+}
+
+@media (max-width: 900px) {
+    .discovery-hero-grid {
+        gap: 18px;
+        min-height: 0;
+    }
+
+    .discovery-panels {
+        padding-inline: 9%;
+    }
+
+    .discovery-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .discovery-booking-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 620px) {
+    .discovery-hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: 29px;
+    }
+
+    .discovery-panels {
+        width: min(100%, 400px);
+        justify-self: center;
+    }
+
+    .discovery-panels>div,
+    .discovery-hero--customer .discovery-panels>div,
+    .discovery-hero--explore .discovery-panels>div {
+        height: clamp(115px, 34vw, 172px);
+        border-radius: 10px;
+    }
+
+    .discovery-stats {
+        gap: 8px;
+    }
+
+    .discovery-stats>div {
+        gap: 6px;
+        padding: 8px;
+    }
+
+    .discovery-stats .discovery-icon {
+        flex-basis: 31px;
+        width: 31px;
+        height: 33px;
+        font-size: 18px;
+    }
+
+    .discovery-featured .catalog-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .reservation-photo {
+        width: 86px;
+        height: 65px;
+    }
+
+    .discovery .step-card {
+        margin-top: 6px;
+    }
+}

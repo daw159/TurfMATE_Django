@@ -36,7 +36,8 @@
 .staff-operations .intro-row p, .staff-panel-heading p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
 .staff-panel-heading { padding: 13px 15px; border-bottom: 1px solid var(--border); }
 .staff-panel-heading h2 { font-size: 16px; }
-.staff-dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.staff-dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; margin-bottom: 16px; }
+.staff-dashboard-grid > .panel { margin: 0; }
 .staff-operations .table-wrap { overflow-x: auto; }
 .staff-operations .booking-list-table { width: 100%; border-collapse: collapse; text-align: left; }
 .staff-operations .booking-list-table th { color: var(--muted); background: #f5faf7; white-space: nowrap; }
@@ -73,7 +74,7 @@
 .staff-facilities-page .table-wrap:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
 
 @media (max-width: 760px) {
-    .staff-dashboard-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .staff-dashboard-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
 @media (max-width: 680px) {
     .staff-portal .sidebar-nav, .owner-staff-page .sidebar-nav { display: flex; flex-flow: row wrap; gap: 5px; }
@@ -85,6 +86,7 @@
     .staff-dashboard-grid .booking-list-table { min-width: 0; table-layout: fixed; }
     .staff-dashboard-grid .booking-list-table th,
     .staff-dashboard-grid .booking-list-table td { white-space: normal; overflow-wrap: anywhere; padding: 7px 5px; }
+    .staff-dashboard-grid .booking-list-table .text-link { white-space: normal; }
     .staff-dashboard-grid .booking-status { padding: 3px 5px; font-size: 11px; }
     .team-list .booking-list-filters, .staff-operations .booking-list-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .team-list .booking-list-filters .form-actions { grid-column: 1 / -1; margin-top: 0; }

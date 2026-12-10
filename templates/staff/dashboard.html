@@ -1,5 +1,6 @@
 {% extends "workspace.html" %}
 {% load static %}
+{% block title %}Staff dashboard | TurfMate{% endblock %}
 {% block body_attributes %} class="staff-portal"{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{% static 'css/booking.css' %}">
@@ -15,11 +16,11 @@
         {% for label, count in stats %}<div class="panel booking-stat"><span>{{ label }}</span><strong>{{ count }}</strong></div>{% endfor %}
     </section>
     <div class="staff-dashboard-grid">
-        <section class="panel"><div class="staff-panel-heading"><h2>Upcoming bookings</h2><a class="text-link" href="{% url 'staff:bookings' %}">All bookings</a></div>
-            {% include "staff/booking_rows.html" with rows=upcoming empty_message="No upcoming bookings." %}
+        <section class="panel"><div class="staff-panel-heading"><h2 id="upcoming-bookings">Upcoming bookings</h2><a class="text-link" href="{% url 'staff:bookings' %}">All bookings</a></div>
+            {% include "staff/booking_rows.html" with rows=upcoming heading_id="upcoming-bookings" empty_message="No upcoming bookings." %}
         </section>
-        <section class="panel"><div class="staff-panel-heading"><h2>Pending requests</h2><a class="text-link" href="{% url 'staff:bookings' %}?status=pending">Review all</a></div>
-            {% include "staff/booking_rows.html" with rows=pending empty_message="No pending requests." %}
+        <section class="panel"><div class="staff-panel-heading"><h2 id="pending-requests">Pending requests</h2><a class="text-link" href="{% url 'staff:bookings' %}?status=pending">Review all</a></div>
+            {% include "staff/booking_rows.html" with rows=pending heading_id="pending-requests" empty_message="No pending requests." %}
         </section>
     </div>
     <section class="panel">

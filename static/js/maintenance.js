@@ -4,7 +4,8 @@ const turf = document.getElementById("id_turf");
 if (facility && turf) {
     function filterTurfs(clearSelection) {
         for (const option of turf.options) {
-            option.hidden = Boolean(option.value && facility.value && option.dataset.facility !== facility.value);
+            const outsideFacility = Boolean(option.value && facility.value && option.dataset.facility !== facility.value);
+            option.hidden = option.disabled = outsideFacility;
         }
         if (clearSelection && turf.selectedOptions[0]?.hidden) {
             turf.value = "";

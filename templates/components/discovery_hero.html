@@ -1,0 +1,39 @@
+<header class="discovery-hero discovery-hero--{{ variant }}" id="home">
+    <div class="site-container discovery-hero-grid">
+        <div class="discovery-copy">
+            {% if variant == 'customer' %}
+                <p class="discovery-kicker">Welcome back</p>
+                <h1>Welcome back,<br><span>{{ user.get_short_name }}!</span></h1>
+                <p>Find, book, and manage your turf reservations all in one place.</p>
+            {% elif variant == 'explore' %}
+                <p class="discovery-kicker">Explore turfs</p>
+                <h1>Explore &amp; Book<br><span>Top-Quality Turfs</span></h1>
+                <p>Find football, cricket, and padel turfs. Search by venue or location, or narrow the catalogue by sport.</p>
+            {% else %}
+                <p class="discovery-kicker">Your game starts here</p>
+                <h1>Find and Book<br><span>Your Turf.</span></h1>
+                <p>Discover football, cricket, and padel turfs. Check availability and request your next game.</p>
+            {% endif %}
+            {% if variant != 'explore' %}
+                <div class="discovery-actions">
+                    <a class="button button-white" href="{% url 'customer:turfs' %}">Explore Turfs <span aria-hidden="true">→</span></a>
+                    {% if variant == 'customer' %}
+                        <a class="button button-ghost" href="{% url 'customer:bookings' %}">My Bookings</a>
+                    {% else %}
+                        <a class="button button-ghost" href="#how-it-works">How It Works</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+            {% if variant == 'public' %}
+                <ul class="discovery-benefits">
+                    <li><span aria-hidden="true">▦</span>Live availability</li>
+                    <li><span aria-hidden="true">✓</span>Price previews</li>
+                    <li><span aria-hidden="true">◷</span>Booking status</li>
+                </ul>
+            {% endif %}
+        </div>
+        <div class="discovery-panels" aria-hidden="true">
+            <div></div><div></div><div></div>
+        </div>
+    </div>
+</header>

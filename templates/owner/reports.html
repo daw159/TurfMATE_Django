@@ -3,7 +3,7 @@
 {% block title %}{{ title }} | TurfMate{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{% static 'css/reports.css' %}">{% endblock %}
 {% block content %}
-<div class="rp-page">
+<div class="rp-page{% if section == 'overview' %} rp-overview{% endif %}">
     <nav class="rp-tabs" aria-label="Report sections">
         {% for key, label in tabs.items %}
         <a href="{% url 'owner:report_section' key %}{% querystring turf=None status=None type=None page=None %}"{% if section == key %} class="active" aria-current="page"{% endif %}>{{ label }}</a>
@@ -59,7 +59,7 @@
         {% include "components/report_line_chart.html" with chart=trend_chart %}
         {% if status_chart %}
         <section class="rp-panel">
-            <div class="rp-panel-head"><h3>{{ status_chart.0 }}</h3></div>
+            <div class="rp-panel-head"><h2>{{ status_chart.0 }}</h2></div>
             <div class="rp-status-ring" style="background: {{ status_chart.1 }}" aria-hidden="true"><strong>{{ status_chart.2 }}</strong></div>
             <ul class="rp-series">
                 {% for label, value, color in status_chart.3 %}<li><span style="--series-color: {{ color }}"></span>{{ label }} <strong>{{ value }}</strong></li>{% endfor %}
@@ -70,7 +70,7 @@
     {% endif %}
     {% for heading, group in charts %}
     <section class="rp-panel">
-        <div class="rp-panel-head"><h3>{{ heading }}</h3></div>
+        <div class="rp-panel-head"><h2>{{ heading }}</h2></div>
         <div class="rp-chart-grid">{% for chart in group %}{% include "components/report_chart.html" %}{% endfor %}</div>
     </section>
     {% endfor %}
@@ -81,7 +81,9 @@
         {% endfor %}
     </section>
     {% endif %}
+    {% if section == 'overview' and tables %}<div class="rp-overview-tables">{% endif %}
     {% for report in tables %}{% include "components/report_table.html" with page=None %}{% endfor %}
+    {% if section == 'overview' and tables %}</div>{% endif %}
     {% if details %}
     <nav class="rp-tabs" aria-label="Financial statement details">
         {% for key, label in details.items %}

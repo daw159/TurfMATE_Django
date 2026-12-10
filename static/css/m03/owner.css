@@ -5,11 +5,13 @@
     --background: #f5f6f8;
     --white: #fff;
     --text: #1f2937;
-    --muted: #6b7280;
+    --muted: #596473;
     --border: #e5e7eb;
     --red: #b42318;
     --shadow: 0 3px 18px rgba(17, 24, 39, .045)
 }
+
+.catalog-view-tabs { margin-block: 16px 20px; }
 
 * {
     box-sizing: border-box
@@ -336,7 +338,9 @@ textarea {
 
 .stat-number.money {
     font-size: 23px;
-    letter-spacing: -.6px
+    letter-spacing: -.6px;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .stat-card a,
@@ -396,7 +400,7 @@ table {
 
 th {
     background: #fbfcfc;
-    color: #7c8695;
+    color: #536172;
     font-size: 11px;
     letter-spacing: .5px;
     text-transform: uppercase;

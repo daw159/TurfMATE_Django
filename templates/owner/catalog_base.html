@@ -3,7 +3,7 @@
 {% block workspace_heading %}{{ kind|capfirst }}{% endblock %}
 {% block content %}
 {% for message in messages %}
-    <p class="alert alert-{% if message.level == 40 %}error{% else %}success{% endif %}" role="status">{{ message }}</p>
+    <p class="alert alert-{% if message.level == 40 %}error{% else %}success{% endif %}" role="{% if message.level == 40 %}alert{% else %}status{% endif %}">{{ message }}</p>
 {% endfor %}
 {% block catalog %}{% endblock %}
 {% endblock %}

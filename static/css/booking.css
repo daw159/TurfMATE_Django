@@ -70,6 +70,7 @@
 .booking-slot small { display: block; font-size: 11px; font-weight: 600; }
 .booking-slot[data-status=available], .booking-legend [data-status=available], .booking-status[data-status=confirmed] { background: #ecf8ee; color: #155735; }
 .booking-slot[data-status=available] { border-color: #b9debf; cursor: pointer; }
+.booking-status[data-status=completed] { background: #eaf2ff; color: #254e88; }
 .booking-slot[data-status=pending], .booking-legend [data-status=pending], .booking-status[data-status=pending] { background: #fff3dc; color: #744707; }
 .booking-slot[data-status=booked], .booking-legend [data-status=booked], .booking-status[data-status=cancelled], .booking-status[data-status=rejected] { background: #fcecea; color: #8f3229; }
 .booking-slot[aria-pressed=true] { border-color: #1d6140; background: #216e48; color: #fff; }

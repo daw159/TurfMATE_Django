@@ -1,0 +1,26 @@
+<footer class="site-footer">
+    <div class="site-container footer-main">
+        <div class="footer-about">
+            <a class="footer-brand" href="{% url 'core:home' %}"><span class="brand-mark" aria-hidden="true">T</span><strong>TurfMate</strong></a>
+            <p>Find your turf. Book your game.</p>
+        </div>
+        <nav class="footer-links" aria-label="Venue links">
+            <strong>Explore</strong>
+            <a href="{% url 'customer:turfs' %}">Browse turfs</a>
+            <a href="{% url 'customer:facilities' %}">Browse facilities</a>
+        </nav>
+        <nav class="footer-links" aria-label="Account links">
+            <strong>Account</strong>
+            {% if user.role == "customer" %}
+                <a href="{% url 'customer:bookings' %}">My Bookings</a>
+                <a href="{% url 'accounts:profile' %}">Your profile</a>
+            {% elif user.is_authenticated %}
+                <a href="{% url user.role|add:':dashboard' %}">Dashboard</a>
+            {% else %}
+                <a href="{% url 'accounts:login' %}">Sign in</a>
+                <a href="{% url 'accounts:register' %}">Create account</a>
+            {% endif %}
+        </nav>
+    </div>
+    <div class="site-container footer-bottom">© {% now "Y" %} TurfMate</div>
+</footer>

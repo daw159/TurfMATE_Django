@@ -7,7 +7,7 @@
 <section class="inventory-card">
     <h2>{{ expense.category }}</h2>
     <dl class="inventory-details">
-        <div><dt>Amount</dt><dd>Rs. {{ expense.amount|floatformat:"2g" }}</dd></div>
+        <div><dt>Amount</dt><dd>PKR {{ expense.amount|floatformat:"2g" }}</dd></div>
         <div><dt>Facility</dt><dd>{{ expense.facility.name }}</dd></div>
         <div><dt>Expense date</dt><dd>{{ expense.expense_date|date:"j M Y" }}</dd></div>
         <div><dt>Recorded by</dt><dd>{{ expense.created_by.name }}</dd></div>

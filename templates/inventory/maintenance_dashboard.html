@@ -1,12 +1,12 @@
 {% extends "inventory/base.html" %}
 {% load static %}
 {% block inventory %}
-<header class="inventory-heading">
+<header class="inventory-heading inventory-maintenance-heading">
     <p>Track work and reserve turf time for maintenance.</p>
     {% if can_add %}<a class="auth-btn auth-btn--primary" href="{% url request.resolver_match.namespace|add:':maintenance_create' %}">Schedule maintenance</a>{% endif %}
 </header>
 {% include "inventory/maintenance_stats.html" %}
-<section class="inventory-card" aria-labelledby="maintenance-records">
+<section class="inventory-card">
     <h2 id="maintenance-records">Maintenance history</h2>
     {% include "inventory/filters.html" with filter_label="Maintenance filters" %}
     <div class="inventory-table-wrap" tabindex="0" role="region" aria-labelledby="maintenance-records">

@@ -22,7 +22,7 @@
         {% if owner %}<div><dt>Reference unit cost</dt><dd>{% if item.cost_per_unit is not None %}PKR {{ item.cost_per_unit|floatformat:2 }}{% else %}—{% endif %}</dd></div>{% endif %}
     </dl>
 </section>
-<section class="inventory-card" aria-labelledby="stock-history">
+<section class="inventory-card">
     <h2 id="stock-history">Stock movement history</h2>
     {% include "inventory/movements.html" %}
 </section>

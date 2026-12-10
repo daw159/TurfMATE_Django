@@ -119,3 +119,13 @@ Owners open **Reports** for booking demand, financial performance, inventory and
 Booking value uses the local scheduled start date. Collections use payment date and deduct refunds. Expenses use expense date. Current outstanding balances include payments and refunds from every date. Cash surplus is net collections less recorded facility expenses. Turf maintenance costs and current inventory values are separate figures.
 
 Super Admins open **Reports** for platform activity by record creation date. Customers see their own booking status totals under **My Bookings**. Staff use their existing assignment-scoped dashboard. For focused MySQL verification, run `python manage.py test owner.test_reports`.
+
+## Final integration smoke test
+
+Use separate browser sessions for each role and a local MySQL test database with demo data. Check the following at desktop and phone widths.
+
+1. As **Owner**, submit a facility. As **Super Admin**, approve it under **Facility approvals**. Return as Owner to add a turf and save and preview an overnight rate.
+2. As **Customer**, open the turf and submit a future overnight request. Verify the quote, the pending status and the rejection of an overlapping request. Confirm the booking and record a payment as Owner.
+3. As **Owner**, create a **Staff** account assigned to the facility. Sign in with the temporary password and change it. Complete the booking as Staff, then verify its completed status and payment summary in the customer's **My Bookings**. Try a booking at an unassigned facility and verify that the owner-only reports are inaccessible to Staff.
+4. Record an inventory purchase as Owner and stock usage as Staff. Schedule maintenance, verify it blocks the customer's quote, then complete it. Record an expense as Owner and reconcile the financial report with the CSV and PDF downloads for the same facility and date range.
+5. Use the keyboard to reach **Skip to content**, role navigation and scrollable tables. Check an empty filtered list, invalid form feedback, and a missing page. Set `DEBUG=False` to verify the production error pages.

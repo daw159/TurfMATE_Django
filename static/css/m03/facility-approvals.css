@@ -44,3 +44,11 @@ body { margin: 0; background: #f5f7f6; color: #1d2935; font-family: Inter, syste
 }
 
 .approval-filters textarea { max-width: 100%; padding: 11px 12px; border: 1px solid #d5dfd8; border-radius: 8px; font: inherit; }
+.approval-filters > div { flex: 1 1 100%; min-width: 0; }
+.approval-filters > div label { min-width: 0; }
+.approval-filters > div textarea { width: 100%; resize: vertical; }
+.approval-card p { overflow-wrap: anywhere; }
+@media (max-width: 420px) {
+    .approval-card, .approval-filters { padding: 14px; }
+    .approval-filters label { min-width: min(200px, 100%); }
+}

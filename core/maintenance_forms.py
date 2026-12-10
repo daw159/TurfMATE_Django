@@ -22,7 +22,7 @@ class TurfChoice(forms.ModelChoiceField):
 
 
 def datetime_input():
-    return forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local", "step": "1"})
+    return forms.DateTimeInput(format="%Y-%m-%dT%H:%M:%S", attrs={"type": "datetime-local", "step": "1"})
 
 
 class MaintenanceForm(forms.ModelForm):
@@ -34,7 +34,7 @@ class MaintenanceForm(forms.ModelForm):
         model = MaintenanceRecord
         fields = ("facility", "turf", "description", "start_at", "end_at", "cost")
         labels = {"start_at": "Starts (PKT)", "end_at": "Ends (PKT)"}
-        help_texts = {"end_at": "Leave blank to block availability from the start time until completion or cancellation."}
+        help_texts = {"end_at": "Leave blank to block availability from the start time until the work is completed."}
         widgets = {"description": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, actor, facilities, turfs, **kwargs):
