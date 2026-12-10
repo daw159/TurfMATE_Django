@@ -8,7 +8,7 @@
         <h2>{{ turf.name }}</h2>
         <p>{{ turf.facility.name }} · {% firstof turf.facility.city turf.facility.address %}</p>
         <div class="between">
-            <strong>Rs. {{ turf.hourly_price }} / hour</strong>
+            <strong>PKR {{ turf.hourly_price|floatformat:"2g" }} / hour</strong>
             <a class="btn" href="{% url 'customer:turf_detail' turf.pk %}" aria-label="View details for {{ turf.name }}">View details</a>
         </div>
     </div>
