@@ -69,6 +69,18 @@ class CustomerBookingTests(TestCase):
         self.assertTrue(all(slot["status"] == "past" for slot in visitor.get(url, {"date": past}).json()["slots"]))
         self.assertEqual(visitor.get(url, {"date": "invalid"}).status_code, 400)
 
+    def test_home_shows_only_the_signed_in_customers_upcoming_reservations(self):
+        own = book_customer(self.customer, self.turf, self.start, self.end)
+        other = book_customer(self.other, self.turf, self.end, self.end + timedelta(hours=1))
+        url = reverse("core:home")
+        response = self.client.get(url)
+        self.assertContains(response, "Upcoming reservations")
+        self.assertContains(response, reverse("customer:booking_detail", args=[own.pk]))
+        self.assertNotContains(response, reverse("customer:booking_detail", args=[other.pk]))
+        self.assertContains(response, 'class="site-footer"')
+        self.assertNotContains(Client().get(url), "Upcoming reservations")
+        self.assertIn("no-store", response.headers["Cache-Control"])
+
     def test_duplicate_conflict_invalid_quote_and_permissions(self):
         book_customer(self.other, self.turf, self.start, self.end)
         quote_url = reverse("customer:turf_quote", args=[self.turf.pk])
