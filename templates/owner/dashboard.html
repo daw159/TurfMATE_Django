@@ -19,7 +19,7 @@
     {% for label, count in booking_counts %}
     <article class="stat-card"><div class="stat-label">{{ label }}</div><div class="stat-number">{{ count }}</div></article>
     {% endfor %}
-    <article class="stat-card"><div class="stat-label">Confirmed and completed value</div><div class="stat-number">PKR {{ booking_value|floatformat:"2g" }}</div></article>
+    <article class="stat-card"><div class="stat-label">Confirmed and completed value</div><div class="stat-number money">PKR {{ booking_value|floatformat:"2g" }}</div></article>
 </div>
 <section class="panel">
     <div class="panel-heading"><div><h2>Recent bookings</h2></div></div>

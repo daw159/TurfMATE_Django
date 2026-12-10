@@ -5,8 +5,8 @@
     <a class="btn btn-primary" href="{{ create_url }}">Add {% if kind == 'facilities' %}facility{% else %}turf{% endif %}</a>
 </div>
 <div class="form-actions">
-    <a class="btn {% if not archived %}btn-primary{% else %}btn-secondary{% endif %}" href="?">Current</a>
-    <a class="btn {% if archived %}btn-primary{% else %}btn-secondary{% endif %}" href="?view=archived">Archived</a>
+    <a class="btn {% if not archived %}btn-primary{% else %}btn-secondary{% endif %}"{% if not archived %} aria-current="page"{% endif %} href="?">Current</a>
+    <a class="btn {% if archived %}btn-primary{% else %}btn-secondary{% endif %}"{% if archived %} aria-current="page"{% endif %} href="?view=archived">Archived</a>
 </div>
 <section class="panel">
     {% if page.object_list %}
@@ -27,7 +27,7 @@
                 {% url 'owner:facilities_archive' item.pk as archive_url %}
             {% else %}
                 <td>{{ item.facility.name }}{% if item.facility.deleted_at %} (archived){% endif %}</td>
-                <td>{{ item.get_sport_display }}</td><td>Rs. {{ item.hourly_price }}</td>
+                <td>{{ item.get_sport_display }}</td><td>PKR {{ item.hourly_price|floatformat:"2g" }}</td>
                 <td><span class="pill status-{{ item.status }}">{{ item.get_status_display }}</span></td>
                 {% url 'owner:turfs_edit' item.pk as edit_url %}
                 {% url 'owner:turfs_archive' item.pk as archive_url %}
