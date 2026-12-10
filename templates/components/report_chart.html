@@ -1,6 +1,6 @@
 {% load l10n %}
 <div class="rp-chart">
-    <h4>{{ chart.0 }}</h4>
+    <h3>{{ chart.0 }}</h3>
     {% if chart.1 %}
     <div class="report-chart" role="region" aria-label="{{ chart.0 }}" tabindex="0">
         {% for label, amount, height in chart.1 %}

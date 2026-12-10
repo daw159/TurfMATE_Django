@@ -30,7 +30,7 @@
         {% for report in tables %}{% include "components/report_table.html" %}{% endfor %}
     </div>
     <section class="rp-panel">
-        <div class="rp-panel-head"><div><h3>Daily activity</h3><p>{% if dashboard %}Last seven days.{% else %}Latest 14 days within the selected range.{% endif %}</p></div></div>
+        <div class="rp-panel-head"><div><h2>Daily activity</h2><p>{% if dashboard %}Last seven days.{% else %}Latest 14 days within the selected range.{% endif %}</p></div></div>
         <div class="rp-chart-grid">{% for chart in charts %}{% include "components/report_chart.html" %}{% endfor %}</div>
     </section>
     {% endif %}
