@@ -35,7 +35,7 @@
             <table class="booking-list-table">
                 <thead><tr>
                     <th scope="col">ID</th><th scope="col">Customer</th><th scope="col">Facility / Turf</th>
-                    <th scope="col">Date / Time (PKT)</th><th scope="col">Source</th>{% if portal == "owner" %}<th scope="col">Total</th>{% endif %}
+                    <th scope="col">Date / Time (PKT)</th><th scope="col">Source</th>{% if portal == "owner" %}<th scope="col">Total</th><th scope="col">Received</th>{% endif %}
                     <th scope="col">Status</th><th scope="col">Details</th>
                 </tr></thead>
                 <tbody>{% for row in page %}<tr>
@@ -50,9 +50,18 @@
                         {% endif %}
                     </td>
                     <td>{{ row.get_source_display }}</td>
-                    {% if portal == "owner" %}<td class="booking-list-total">PKR {{ row.total_amount|floatformat:"2g" }}</td>{% endif %}
+                    {% if portal == "owner" %}
+                    <td class="booking-list-total">PKR {{ row.total_amount|floatformat:"2g" }}</td>
+                    <td class="booking-list-payment">
+                        PKR {{ row.net_received|floatformat:"2g" }}
+                        <small><span class="booking-status" data-payment="{{ row.payment_status|slugify }}">{{ row.payment_status }}</span></small>
+                        {% if row.outstanding and row.payment_status != "Closed" %}<small>PKR {{ row.outstanding|floatformat:"2g" }} due</small>{% endif %}
+                    </td>
+                    {% endif %}
                     <td><span class="booking-status" data-status="{{ row.status }}">{{ row.get_status_display }}</span></td>
-                    <td><a class="text-link" href="{% url portal|add:':booking_detail' row.pk %}" aria-label="Details for booking {{ row.pk }}">Details <span aria-hidden="true">→</span></a></td>
+                    <td><a class="text-link" href="{% url portal|add:':booking_detail' row.pk %}" aria-label="Details for booking {{ row.pk }}">Details <span aria-hidden="true">→</span></a>
+                        {% if portal == "owner" and row.outstanding %}<small><a class="text-link" href="{% url 'owner:booking_detail' row.pk %}#record-payment">Record Payment</a></small>{% endif %}
+                    </td>
                 </tr>{% endfor %}</tbody>
             </table>
         </div>
