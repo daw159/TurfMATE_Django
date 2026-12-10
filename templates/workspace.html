@@ -10,7 +10,8 @@
     {% endif %}
 {% endblock %}
 {% block site_header %}{% endblock %}
-{% block main_class %}content{% endblock %}
+{% block site_footer %}{% endblock %}
+{% block main_class %}content workspace-content{% endblock %}
 {% block body_main %}
 <div class="{% if user.role == 'owner' %}app-shell{% elif user.role == 'super_admin' %}app-layout{% else %}app{% endif %}">
     <aside class="sidebar">
@@ -20,26 +21,28 @@
         </a>
         {% if not user.must_change_password %}
         <nav class="sidebar-nav" aria-label="{{ user.get_role_display }} navigation">
-            <a class="nav-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}" href="{% url user.role|add:':dashboard' %}">Dashboard</a>
+            <a class="nav-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %} href="{% url user.role|add:':dashboard' %}">Dashboard</a>
             {% if user.role == "owner" %}
-                <a class="nav-link{% if kind == 'facilities' %} active{% endif %}" href="{% url 'owner:facilities' %}">Facilities</a>
-                <a class="nav-link{% if kind == 'turfs' %} active{% endif %}" href="{% url 'owner:turfs' %}">Turfs</a>
-                <a class="nav-link{% if kind == 'pricing' %} active{% endif %}" href="{% url 'owner:pricing' %}">Pricing</a>
-                <a class="nav-link{% if kind == 'bookings' %} active{% endif %}" href="{% url 'owner:bookings' %}">Bookings</a>
-                <a class="nav-link{% if kind == 'staff' %} active{% endif %}" href="{% url 'owner:staff' %}">Staff</a>
+                <a class="nav-link{% if kind == 'facilities' %} active{% endif %}"{% if kind == 'facilities' %} aria-current="location"{% endif %} href="{% url 'owner:facilities' %}">Facilities</a>
+                <a class="nav-link{% if kind == 'turfs' %} active{% endif %}"{% if kind == 'turfs' %} aria-current="location"{% endif %} href="{% url 'owner:turfs' %}">Turfs</a>
+                <a class="nav-link{% if kind == 'pricing' %} active{% endif %}"{% if kind == 'pricing' %} aria-current="location"{% endif %} href="{% url 'owner:pricing' %}">Pricing</a>
+                <a class="nav-link{% if kind == 'bookings' %} active{% endif %}"{% if kind == 'bookings' %} aria-current="location"{% endif %} href="{% url 'owner:bookings' %}">Bookings</a>
+                <a class="nav-link{% if kind == 'staff' %} active{% endif %}"{% if kind == 'staff' %} aria-current="location"{% endif %} href="{% url 'owner:staff' %}">Staff</a>
                 <a class="nav-link{% if section_tab %} active{% endif %}"{% if section_tab %} aria-current="page"{% endif %} href="{% url 'owner:operations_overview' %}">Expenses &amp; Inventory</a>
                 <a class="nav-link{% if kind == 'reports' %} active{% endif %}"{% if kind == 'reports' %} aria-current="page"{% endif %} href="{% url 'owner:reports' %}">Reports</a>
             {% elif user.role == "staff" %}
-                <a class="nav-link{% if kind == 'bookings' %} active{% endif %}" href="{% url 'staff:bookings' %}">Bookings</a>
+                <a class="nav-link{% if kind == 'bookings' %} active{% endif %}"{% if kind == 'bookings' %} aria-current="location"{% endif %} href="{% url 'staff:bookings' %}">Bookings</a>
                 <a class="nav-link{% if kind == 'facilities' %} active{% endif %}"{% if kind == 'facilities' %} aria-current="page"{% endif %} href="{% url 'staff:facilities' %}">Facilities &amp; Pricing</a>
                 <a class="nav-link{% if kind == 'inventory' %} active{% endif %}"{% if kind == 'inventory' %} aria-current="page"{% endif %} href="{% url 'staff:inventory' %}">Inventory</a>
                 <a class="nav-link{% if kind == 'maintenance' %} active{% endif %}"{% if kind == 'maintenance' %} aria-current="page"{% endif %} href="{% url 'staff:maintenance' %}">Maintenance</a>
             {% elif user.role == "super_admin" %}
-                <a class="nav-link{% if request.resolver_match.url_name == 'facilities' or request.resolver_match.url_name == 'facility_review' %} active{% endif %}" href="{% url 'super_admin:facilities' %}">Facility approvals</a>
+                <a class="nav-link{% if request.resolver_match.url_name == 'facilities' or request.resolver_match.url_name == 'facility_review' %} active{% endif %}"{% if request.resolver_match.url_name == 'facilities' or request.resolver_match.url_name == 'facility_review' %} aria-current="location"{% endif %} href="{% url 'super_admin:facilities' %}">Facility approvals</a>
                 <a class="nav-link{% if request.resolver_match.url_name == 'reports' %} active{% endif %}"{% if request.resolver_match.url_name == 'reports' %} aria-current="page"{% endif %} href="{% url 'super_admin:reports' %}">Reports</a>
             {% endif %}
-            <a class="nav-link account-profile-link{% if request.resolver_match.url_name == 'profile' %} active{% endif %}"{% if request.resolver_match.url_name == 'profile' %} aria-current="page"{% endif %} href="{% url 'accounts:profile' %}">Profile</a>
         </nav>
+        <div class="workspace-account">
+            <a class="nav-link account-profile-link{% if request.resolver_match.namespace == 'accounts' %} active{% endif %}"{% if request.resolver_match.namespace == 'accounts' %} aria-current="location"{% endif %} href="{% url 'accounts:profile' %}">Profile</a>
+        </div>
         {% endif %}
     </aside>
     <div class="{% if user.role == 'staff' %}main{% else %}main-area{% endif %}">
