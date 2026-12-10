@@ -4,11 +4,15 @@ from accounts.models import User
 from core.inventory_views import inventory_patterns
 from core.maintenance_views import maintenance_patterns
 
-from . import booking_views, operations_views, staff_views, views
+from . import booking_views, operations_views, report_views, staff_views, views
 
 app_name = "owner"
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
+    path("reports/", report_views.reports, name="reports"),
+    path("reports/download/", report_views.reports, {"section": "export", "download": "csv"}, name="reports_download"),
+    path("reports/download/pdf/", report_views.reports, {"section": "export", "download": "pdf"}, name="reports_pdf"),
+    path("reports/<slug:section>/", report_views.reports, name="report_section"),
     path("expenses-inventory/", operations_views.overview, name="operations_overview"),
     path("expenses/", operations_views.expenses, name="expenses"),
     path("expenses/new/", operations_views.expense_edit, name="expense_create"),
