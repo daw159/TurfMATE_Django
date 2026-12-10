@@ -1,10 +1,17 @@
 {% extends "customer/catalog_base.html" %}
+{% load static %}
+{% block title %}{% if facilities %}Explore facilities{% else %}Explore turfs{% endif %} | TurfMate{% endblock %}
+{% block styles %}{{ block.super }}{% if not facilities %}<link rel="stylesheet" href="{% static 'css/discovery.css' %}">{% endif %}{% endblock %}
+{% block catalog_hero %}{% if not facilities %}{% include "components/discovery_hero.html" with variant="explore" %}{% endif %}{% endblock %}
 {% block browse %}
+{% if not facilities %}<div class="discovery-catalog">{% endif %}
 <header class="heading catalog-heading">
+    {% if facilities %}
     <div>
         <h1>{% if facilities %}Explore facilities{% else %}Explore turfs{% endif %}</h1>
         <p>{% if facilities %}Find a sports facility by name or location.{% else %}Find a place to play by sport, venue, or location.{% endif %}</p>
     </div>
+    {% endif %}
     <nav class="catalog-tabs" aria-label="Explore venues">
         <a href="{% url 'customer:turfs' %}"{% if not facilities %} aria-current="page"{% endif %}>Turfs</a>
         <a href="{% url 'customer:facilities' %}"{% if facilities %} aria-current="page"{% endif %}>Facilities</a>
@@ -31,7 +38,7 @@
         {% endif %}
     </div>
 </form>
-<p class="catalog-results">{{ page.paginator.count }} {% if facilities %}facilit{{ page.paginator.count|pluralize:"y,ies" }}{% else %}turf{{ page.paginator.count|pluralize }}{% endif %}</p>
+<p class="catalog-results">{{ page.paginator.count }} {% if facilities %}facilit{{ page.paginator.count|pluralize:"y,ies" }}{% else %}turf{{ page.paginator.count|pluralize }} found{% endif %}</p>
 <div class="catalog-grid">
     {% if facilities %}
         {% for facility in page %}
@@ -42,9 +49,10 @@
         {% empty %}<p class="panel">No matching facilities found.</p>{% endfor %}
     {% else %}
         {% for turf in page %}
-            {% include "customer/turf_card.html" %}
+            {% include "customer/turf_card.html" with discovery_card=True %}
         {% empty %}<p class="panel">No matching active turfs found.</p>{% endfor %}
     {% endif %}
 </div>
 {% include "components/pagination.html" %}
+{% if not facilities %}</div>{% endif %}
 {% endblock %}

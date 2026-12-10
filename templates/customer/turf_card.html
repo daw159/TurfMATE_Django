@@ -1,10 +1,12 @@
 {% load static %}
 <article class="catalog-card">
     {% with image=turf.sport|add:".jpg" %}
+    {% if discovery_card %}<div class="discovery-photo turf-photo">{% endif %}
     <img src="{% if turf.sport == 'other' %}{% static 'images/turf-hero.png' %}{% else %}{% static 'images/'|add:image %}{% endif %}" alt="" loading="lazy">
+    {% if discovery_card %}<span class="chip">{{ turf.get_sport_display }}</span></div>{% endif %}
     {% endwith %}
     <div class="pad">
-        <span class="chip">{{ turf.get_sport_display }}</span>
+        {% if not discovery_card %}<span class="chip">{{ turf.get_sport_display }}</span>{% endif %}
         <h2>{{ turf.name }}</h2>
         <p>{{ turf.facility.name }} · {% firstof turf.facility.city turf.facility.address %}</p>
         <div class="between">
