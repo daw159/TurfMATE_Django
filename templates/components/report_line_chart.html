@@ -1,0 +1,28 @@
+{% load l10n %}
+{% with title=chart.0 width=chart.1 ticks=chart.2 zero=chart.3 series=chart.4 unit=chart.5 %}
+<section class="rp-panel">
+    <div class="rp-panel-head"><h3>{{ title }}</h3>{% if unit %}<p>{{ unit }}</p>{% endif %}</div>
+    <div class="rp-line-scroll" tabindex="0" role="region" aria-label="{{ title }}">
+        <svg viewBox="0 0 {{ width|unlocalize }} 168" width="{{ width|unlocalize }}" height="168" aria-hidden="true">
+            <line x1="16" x2="{{ width|unlocalize }}" y1="{{ zero|unlocalize }}" y2="{{ zero|unlocalize }}" stroke="#b6cabb"/>
+            {% for x, label in ticks %}<text x="{{ x|unlocalize }}" y="160" text-anchor="middle">{{ label }}</text>{% endfor %}
+            {% for label, color, coordinates, points in series %}
+                <polyline points="{{ coordinates }}" fill="none" stroke="{{ color }}" stroke-width="2.5"/>
+                {% for x, y, value, day in points %}
+                <circle cx="{{ x|unlocalize }}" cy="{{ y|unlocalize }}" r="4" fill="{{ color }}"><title>{{ day }} · {{ label }} · {% if unit %}{{ value|floatformat:2 }} {{ unit }}{% else %}{{ value }}{% endif %}</title></circle>
+                {% endfor %}
+            {% endfor %}
+        </svg>
+    </div>
+    <ul class="rp-series">
+        {% for label, color, coordinates, points in series %}<li><span style="--series-color: {{ color }}"></span>{{ label }}</li>{% endfor %}
+    </ul>
+    <details class="rp-trend-data">
+        <summary>Chart values</summary>
+        {% for label, color, coordinates, points in series %}
+        <h4>{{ label }}</h4>
+        <dl>{% for x, y, value, day in points %}<div><dt>{{ day }}</dt><dd>{% if unit %}{{ value|floatformat:2 }} {{ unit }}{% else %}{{ value }}{% endif %}</dd></div>{% endfor %}</dl>
+        {% endfor %}
+    </details>
+</section>
+{% endwith %}
