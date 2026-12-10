@@ -10,8 +10,10 @@
     {% block site_styles %}<link rel="stylesheet" href="{% static 'css/style.css' %}">{% endblock %}
     <link rel="stylesheet" href="{% static 'css/account-nav.css' %}">
     {% block styles %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
 <body{% block body_attributes %}{% endblock %}>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     {% block site_header %}
     <header class="site-header">
         <div class="site-container header-inner">
@@ -21,13 +23,15 @@
             </a>
 
             <nav class="primary-nav" aria-label="Main navigation">
-                <a href="{% url 'core:home' %}#home">Home</a>
-                <a href="{% url 'core:home' %}#sports">Sports</a>
                 {% if user.role == "customer" %}
-                    <a href="{% url 'customer:turfs' %}">Explore Turfs</a>
-                    <a href="{% url 'customer:bookings' %}">My Bookings</a>
+                    <a href="{% url 'core:home' %}"{% if request.resolver_match.view_name == 'core:home' %} aria-current="page"{% endif %}>Home</a>
+                    <a href="{% url 'customer:turfs' %}"{% if request.resolver_match.namespace == 'customer' and request.resolver_match.url_name != 'bookings' and request.resolver_match.url_name != 'booking_detail' %} aria-current="location"{% endif %}>Explore Turfs</a>
+                    <a href="{% url 'customer:bookings' %}"{% if request.resolver_match.url_name == 'bookings' or request.resolver_match.url_name == 'booking_detail' %} aria-current="location"{% endif %}>My Bookings</a>
+                {% else %}
+                    <a href="{% url 'core:home' %}#home">Home</a>
+                    <a href="{% url 'core:home' %}#sports">Sports</a>
+                    <a href="{% url 'core:home' %}#how-it-works">How It Works</a>
                 {% endif %}
-                <a href="{% url 'core:home' %}#how-it-works">How It Works</a>
             </nav>
             <div class="header-actions">
                 {% if user.is_authenticated %}
@@ -49,6 +53,7 @@
         </div>
     </header>
     {% endblock %}
-    {% block body_main %}<main class="{% block main_class %}{% endblock %}">{% block content %}{% endblock %}</main>{% endblock %}
+    {% block body_main %}<main id="main-content" tabindex="-1" class="{% block main_class %}{% endblock %}">{% block content %}{% endblock %}</main>{% endblock %}
+    {% block site_footer %}{% include "components/site_footer.html" %}{% endblock %}
 </body>
 </html>

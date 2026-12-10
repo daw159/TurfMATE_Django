@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Customer home | TurfMate{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/booking.css' %}">{% endblock %}
+{% block content %}
+<div class="site-container customer-home">
+    <header class="customer-welcome">
+        <div>
+            <h1>Welcome back, {{ user.get_short_name }}</h1>
+            <p>Find a turf for your next game or check the status of a reservation.</p>
+        </div>
+        <a class="button button-white" href="{% url 'customer:turfs' %}">Explore Turfs</a>
+    </header>
+    <section class="customer-reservations" aria-labelledby="upcoming-title">
+        <div class="customer-section-heading">
+            <h2 id="upcoming-title">Upcoming reservations</h2>
+            <a class="button button-outline" href="{% url 'customer:bookings' %}">My Bookings</a>
+        </div>
+        {% if upcoming_bookings %}
+        <ul class="customer-reservation-list">
+            {% for booking in upcoming_bookings %}
+            <li>
+                <div>
+                    <a href="{% url 'customer:booking_detail' booking.pk %}">{{ booking.turf.name }}</a>
+                    <p>{{ booking.turf.facility.name }} · {{ booking.start_at|date:"D, j M Y · H:i" }} PKT</p>
+                </div>
+                <span class="booking-status" data-status="{{ booking.status }}">{{ booking.get_status_display }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}<p class="customer-reservation-empty">You have no upcoming reservations.</p>{% endif %}
+    </section>
+</div>
+{% endblock %}
