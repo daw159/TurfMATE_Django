@@ -51,7 +51,6 @@
 .booking-list-table tbody th { background: transparent; color: var(--green-dark); }
 .booking-list-table small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
 .booking-list-interval, .booking-list-total, .booking-list-table .text-link { white-space: nowrap; }
-.booking-list-table .booking-status[data-status=completed] { background: #eaf2ff; color: #254e88; }
 .booking-list-pagination { padding: 12px 16px; border-top: 1px solid var(--border); font-size: 13px; }
 .booking-list-pagination nav { display: flex; align-items: center; gap: 12px; }
 .booking-list-pagination a { color: var(--green); font-weight: 700; }

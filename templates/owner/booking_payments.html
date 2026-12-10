@@ -8,7 +8,7 @@
             <tbody>
                 {% for payment in payments %}
                 <tr><td>{{ payment.paid_at|date:"j M Y, H:i" }}</td><td>{{ payment.get_kind_display }}</td>
-                    <td>{{ payment.get_method_display }}</td><td class="booking-payment-amount">{% if payment.kind == "refunded" %}−{% endif %}Rs. {{ payment.amount|floatformat:"2g" }}</td>
+                    <td>{{ payment.get_method_display }}</td><td class="booking-payment-amount">{% if payment.kind == "refunded" %}−{% endif %}PKR {{ payment.amount|floatformat:"2g" }}</td>
                     <td>{{ payment.notes|default:"—" }}</td><td>{{ payment.recorded_by.name }}</td></tr>
                 {% endfor %}
             </tbody>

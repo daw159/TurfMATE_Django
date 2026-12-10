@@ -45,7 +45,7 @@ class ExpenseFilter(FinanceFilter):
 
 
 class ExpenseForm(forms.ModelForm):
-    amount = forms.DecimalField(label="Amount (Rs.)", max_digits=10, decimal_places=2, min_value=CENT)
+    amount = forms.DecimalField(label="Amount (PKR)", max_digits=10, decimal_places=2, min_value=CENT)
     submission = forms.CharField(required=False, widget=forms.HiddenInput)
 
     class Meta:
@@ -66,7 +66,7 @@ class ExpenseForm(forms.ModelForm):
 
 
 class PaymentForm(forms.Form):
-    amount = forms.DecimalField(label="Amount (Rs.)", max_digits=10, decimal_places=2, min_value=CENT)
+    amount = forms.DecimalField(label="Amount (PKR)", max_digits=10, decimal_places=2, min_value=CENT)
     method = forms.ChoiceField(label="Payment method", choices=Payment.Method.choices)
     notes = forms.CharField(label="Reference or notes", max_length=255, required=False,
                             widget=forms.Textarea(attrs={"rows": 2}))
@@ -74,7 +74,7 @@ class PaymentForm(forms.Form):
 
 
 class OwnerManualBookingForm(ManualBookingForm):
-    advance = forms.DecimalField(label="Advance received (Rs.)", max_digits=10, decimal_places=2,
+    advance = forms.DecimalField(label="Advance received (PKR)", max_digits=10, decimal_places=2,
                                  min_value=0, required=False)
     payment_method = forms.ChoiceField(choices=Payment.Method.choices, required=False, initial=Payment.Method.CASH)
     payment_notes = forms.CharField(label="Payment reference", max_length=255, required=False)
