@@ -20,6 +20,7 @@ from core.permissions import role_required, staff_facilities
 from core.services.booking import create_booking, daily_slots, eligible_facilities, eligible_turfs
 from core.services.finance import with_payment_balances
 from core.services.pricing import LOCAL_ZONE
+from core.services.reporting import breakdown
 
 from .forms import CustomerBookingForm
 
@@ -45,6 +46,7 @@ def browse(request):
             Q(name__icontains=query) | Q(facility__name__icontains=query)
             | Q(facility__city__icontains=query) | Q(facility__address__icontains=query),
         )
+        
     if sport:
         turfs = turfs.filter(sport=sport)
     return render(request, "customer/catalog.html", {
@@ -126,6 +128,7 @@ def book(request, pk):
 def bookings(request):
     rows = Booking.objects.filter(customer=request.user).select_related("turf__facility").order_by("-start_at", "-pk")
     return render(request, "customer/bookings.html", {
+        "booking_counts": breakdown(rows, "status", Booking.Status.choices),
         "page": Paginator(rows, 24).get_page(request.GET.get("page")),
     })
 

@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Sum
 from django.http import Http404, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -10,9 +10,11 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from accounts.models import User
-from core.models import Facility, Turf
+from core.models import Booking, Facility, Turf
 from core.permissions import role_required
+from core.services.finance import BOOKED_STATUSES, ZERO
 from core.services.pricing import LOCAL_ZONE, quote, replace_schedule, schedule_revision, weekly_rules
+from core.services.reporting import breakdown
 
 from .forms import (
     DEFAULT_WEEKEND, SUGGESTED_SLOTS, FacilityForm, PricingPreviewForm, PricingRuleForm,
@@ -30,6 +32,12 @@ def dashboard(request):
         approved_count=Count("pk", filter=Q(approval_status=Facility.ApprovalStatus.APPROVED)),
     )
     counts["turf_count"] = Turf.objects.filter(facility__in=facilities, deleted_at__isnull=True).count()
+    bookings = Booking.objects.filter(turf__facility__in=facilities)
+    counts["booking_counts"] = breakdown(bookings, "status", Booking.Status.choices)
+    counts["booking_value"] = bookings.filter(status__in=BOOKED_STATUSES).aggregate(
+        total=Sum("total_amount", default=ZERO),
+    )["total"]
+    counts["recent_bookings"] = bookings.select_related("turf__facility").order_by("-created_at", "-pk")[:8]
     return render(request, "owner/dashboard.html", counts)
 
 
