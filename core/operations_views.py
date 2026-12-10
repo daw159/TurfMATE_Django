@@ -9,10 +9,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
+from accounts.models import User
 from core.booking_views import booking_quote_response
 from core.models import Booking
 from core.permissions import booking_facilities
 from core.services.booking import TRANSITIONS, change_status, create_booking
+from core.services.finance import with_payment_balances
 from core.services.pricing import LOCAL_ZONE
 
 from .operations_forms import BookingFilterForm, BookingQuoteForm, ManualBookingForm
@@ -61,6 +63,8 @@ def bookings(request):
             rows = rows.filter(start_at__lt=end)
     elif filters.is_bound:
         rows = rows.none()
+    if request.user.role == User.Role.OWNER:
+        rows = with_payment_balances(rows)
     return render(request, "owner/bookings.html", {
         "kind": "bookings", "portal": request.user.role, "filters": filters, "summary": summary,
         "status_tabs": STATUS_TABS, "active_status": active_status,
@@ -79,8 +83,13 @@ def bookings(request):
 @never_cache
 def detail(request, pk):
     booking = get_object_or_404(scoped_bookings(booking_facilities(request.user)), pk=pk)
+    return render_detail(request, booking)
+
+
+def render_detail(request, booking, **context):
     return render(request, "owner/bookings.html", {
         "kind": "bookings", "portal": request.user.role, "booking": booking, "actions": TRANSITIONS.get(booking.status, ()),
+        **context,
     })
 
 
@@ -97,17 +106,34 @@ def status(request, pk):
 
 
 @require_http_methods(["GET", "POST"])
-def manual(request):
-    form = ManualBookingForm(request.POST if request.method == "POST" else None,
-                             facilities=booking_facilities(request.user))
+def manual(request, form_class=ManualBookingForm, create_with_advance=None, initial=None):
+    form = form_class(request.POST if request.method == "POST" else None,
+                      facilities=booking_facilities(request.user), initial=initial)
     if form.is_valid():
+        details = form.cleaned_data.copy()
+        advance = details.pop("advance", None)
+        method = details.pop("payment_method", None)
+        notes = details.pop("payment_notes", "")
+        submission = details.pop("submission", "")
         try:
-            booking = create_booking(actor=request.user, **form.cleaned_data)
+            if advance:
+                booking_pk = create_with_advance(actor=request.user, submission=submission, advance=advance,
+                                                 payment_method=method, payment_notes=notes, **details)
+            else:
+                booking_pk = create_booking(actor=request.user, **details).pk
         except ValidationError as error:
-            form.add_error(None, error)
+            if hasattr(error, "error_dict"):
+                for field, errors in error.message_dict.items():
+                    field = "advance" if field == "amount" else field
+                    form.add_error(field if field in form.fields else None, errors)
+            else:
+                form.add_error(None, error)
+                if initial:
+                    form.data = form.data.copy()
+                    form.data["submission"] = initial["submission"]
         else:
             messages.success(request, "Manual booking confirmed.")
-            return redirect(f"{request.user.role}:booking_detail", pk=booking.pk)
+            return redirect(f"{request.user.role}:booking_detail", pk=booking_pk)
     return render(request, "owner/bookings.html", {"kind": "bookings", "portal": request.user.role, "manual_form": form})
 
 
