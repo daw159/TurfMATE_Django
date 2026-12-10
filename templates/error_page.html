@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Page unavailable | TurfMate{% endblock %}
+{% block content %}
+<section class="site-container error-page">
+    <h1>{% block error_heading %}Page unavailable{% endblock %}</h1>
+    <p>{% block error_detail %}Try again in a moment.{% endblock %}</p>
+    <a class="button button-primary" href="{% url 'core:home' %}">Back to TurfMate</a>
+</section>
+{% endblock %}
