@@ -6,6 +6,7 @@ from core.services.inventory import ITEM_FIELDS, MAX_MOVEMENT, Kind
 
 
 class ItemForm(forms.ModelForm):
+    """Ask for the details of a new or existing stock item."""
     class Meta:
         model = InventoryItem
         fields = ("facility", *ITEM_FIELDS, "cost_per_unit")
@@ -18,6 +19,7 @@ class ItemForm(forms.ModelForm):
         }
 
     def __init__(self, *args, actor, facilities, **kwargs):
+        """Let users pick a facility for new items. Show the cost box to owners."""
         super().__init__(*args, **kwargs)
         if self.instance.pk:
             del self.fields["facility"]
@@ -29,6 +31,7 @@ class ItemForm(forms.ModelForm):
 
 
 class MovementForm(forms.Form):
+    """Ask how much stock was added, used, or taken out."""
     operation = forms.ChoiceField(label="Movement type", choices=[
         ("add", "Adjustment in (+)"),
         ("usage", "Usage (−)"),
@@ -44,6 +47,7 @@ class MovementForm(forms.Form):
     )
 
     def __init__(self, *args, actor, **kwargs):
+        """Give owners the choice to record a purchase and its cost."""
         super().__init__(*args, **kwargs)
         if actor.role == User.Role.OWNER:
             self.fields["operation"].choices = [(Kind.PURCHASE, "Purchase (+)"), *self.fields["operation"].choices]
@@ -51,6 +55,7 @@ class MovementForm(forms.Form):
             del self.fields["unit_cost"]
 
     def clean(self):
+        """Check that a cost is given for a purchase and only for a purchase."""
         cleaned = super().clean()
         operation = cleaned.get("operation")
         if operation == Kind.PURCHASE and "unit_cost" in cleaned and cleaned["unit_cost"] is None:
@@ -60,6 +65,7 @@ class MovementForm(forms.Form):
         return cleaned
 
     def movement(self):
+        """Get the stock change from the form. Use a minus sign when stock goes down."""
         operation = self.cleaned_data["operation"]
         quantity = self.cleaned_data["quantity"]
         return {
@@ -71,6 +77,7 @@ class MovementForm(forms.Form):
 
 
 class InventoryFilter(forms.Form):
+    """Let users search for stock items by name, facility, type, or status."""
     q = forms.CharField(
         label="Search", required=False, max_length=150,
         widget=forms.TextInput(attrs={"type": "search", "placeholder": "Item, category or facility"}),
@@ -86,6 +93,7 @@ class InventoryFilter(forms.Form):
     ])
 
     def __init__(self, *args, facilities, categories, **kwargs):
+        """Fill the facility and item type lists."""
         super().__init__(*args, **kwargs)
         self.fields["facility"].queryset = facilities
         self.fields["category"].choices = [("", "All categories"), *((name, name) for name in categories)]

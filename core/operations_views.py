@@ -31,12 +31,14 @@ STATUS_TABS = (
 
 
 def scoped_bookings(facilities):
+    """Find bookings for the given facilities."""
     return Booking.objects.filter(turf__facility__in=facilities).select_related("turf__facility")
 
 
 @require_safe
 @never_cache
 def bookings(request):
+    """Show the bookings the user can see and let them narrow down the list."""
     facilities = booking_facilities(request.user)
     filters = BookingFilterForm(request.GET or None, facilities=facilities)
     owned = scoped_bookings(facilities)
@@ -82,11 +84,13 @@ def bookings(request):
 @require_safe
 @never_cache
 def detail(request, pk):
+    """Show one booking the user can see."""
     booking = get_object_or_404(scoped_bookings(booking_facilities(request.user)), pk=pk)
     return render_detail(request, booking)
 
 
 def render_detail(request, booking, **context):
+    """Show the booking and the changes the user can make to its status."""
     return render(request, "owner/bookings.html", {
         "kind": "bookings", "portal": request.user.role, "booking": booking, "actions": TRANSITIONS.get(booking.status, ()),
         **context,
@@ -95,6 +99,7 @@ def render_detail(request, booking, **context):
 
 @require_POST
 def status(request, pk):
+    """Try to change a booking's status and show the result."""
     booking = get_object_or_404(scoped_bookings(booking_facilities(request.user)), pk=pk)
     try:
         booking = change_status(actor=request.user, booking=booking, status=request.POST.get("status"))
@@ -107,6 +112,7 @@ def status(request, pk):
 
 @require_http_methods(["GET", "POST"])
 def manual(request, form_class=ManualBookingForm, create_with_advance=None, initial=None):
+    """Show the booking form and save the booking with any money paid up front."""
     form = form_class(request.POST if request.method == "POST" else None,
                       facilities=booking_facilities(request.user), initial=initial)
     if form.is_valid():
@@ -140,6 +146,7 @@ def manual(request, form_class=ManualBookingForm, create_with_advance=None, init
 @require_safe
 @never_cache
 def manual_quote(request):
+    """Get the price for a booking made by staff or an owner."""
     form = BookingQuoteForm(request.GET, facilities=booking_facilities(request.user))
     if not form.is_valid():
         return JsonResponse({"error": "Select an available turf and enter valid dates and times."}, status=400)

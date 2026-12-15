@@ -16,6 +16,7 @@ from .staff_forms import StaffCreateForm, StaffEditForm, StaffFilterForm
 
 
 def _staff_rows(owner):
+    """Find the owner's staff and the facilities they work at."""
     return owner_staff(owner).prefetch_related(Prefetch(
         "assignments", queryset=owner_assignments(owner).select_related("facility").order_by("facility__name"),
         to_attr="team_assignments",
@@ -26,6 +27,7 @@ def _staff_rows(owner):
 @require_safe
 @never_cache
 def team(request):
+    """Show the owner's staff list and let the owner search or narrow it down."""
     filters = StaffFilterForm(request.GET or None, owner=request.user)
     rows = _staff_rows(request.user).order_by("name", "pk")
     active = Q(is_active=True, has_access=True)
@@ -55,6 +57,7 @@ def team(request):
 @require_safe
 @never_cache
 def detail(request, pk):
+    """Show a staff member and the facilities they work at."""
     member = get_object_or_404(_staff_rows(request.user), pk=pk)
     return render(request, "owner/staff_detail.html", {"kind": "staff", "member": member})
 
@@ -63,6 +66,7 @@ def detail(request, pk):
 @require_http_methods(["GET", "POST"])
 @never_cache
 def edit(request, pk=None):
+    """Show the form to add staff or change their details and facility access."""
     member = get_object_or_404(_staff_rows(request.user), pk=pk) if pk is not None else None
     data = request.POST if request.method == "POST" else None
     shared = bool(member and shared_staff(request.user, member))
@@ -95,6 +99,7 @@ def edit(request, pk=None):
 @role_required(User.Role.OWNER)
 @require_POST
 def access(request, pk):
+    """Turn a staff member's access to the owner's facilities on or off."""
     member = get_object_or_404(owner_staff(request.user), pk=pk)
     action = request.POST.get("action")
     if action not in ("enable", "disable"):

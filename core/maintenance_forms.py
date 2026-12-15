@@ -9,7 +9,9 @@ from core.services.pricing import LOCAL_ZONE
 
 
 class TurfSelect(forms.Select):
+    """Make a turf list that knows which facility each turf is in."""
     def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        """Add the facility ID to the turf choice."""
         option = super().create_option(name, value, label, selected, index, subindex, attrs)
         if value:
             option["attrs"]["data-facility"] = value.instance.facility_id
@@ -17,15 +19,19 @@ class TurfSelect(forms.Select):
 
 
 class TurfChoice(forms.ModelChoiceField):
+    """Show both the facility and turf names in each choice."""
     def label_from_instance(self, turf):
+        """Make the list label with the facility and turf names."""
         return f"{turf.facility.name} · {turf.name}"
 
 
 def datetime_input():
+    """Make a box for choosing a date and time."""
     return forms.DateTimeInput(format="%Y-%m-%dT%H:%M:%S", attrs={"type": "datetime-local", "step": "1"})
 
 
 class MaintenanceForm(forms.ModelForm):
+    """Ask for the turf, work details, and times for a maintenance job."""
     facility = forms.ModelChoiceField(queryset=None, empty_label="Choose a facility")
     turf = TurfChoice(queryset=None, empty_label="Choose a turf", widget=TurfSelect)
     cost = forms.DecimalField(label="Maintenance cost (PKR)", min_value=0, max_digits=10, decimal_places=2)
@@ -38,6 +44,7 @@ class MaintenanceForm(forms.ModelForm):
         widgets = {"description": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, actor, facilities, turfs, **kwargs):
+        """Set up the turf and facility lists. Show the cost box to owners."""
         super().__init__(*args, **kwargs)
         self.fields["facility"].queryset = facilities
         self.fields["turf"].queryset = turfs
@@ -49,6 +56,7 @@ class MaintenanceForm(forms.ModelForm):
             del self.fields["cost"]
 
     def clean(self):
+        """Check that the turf is in the chosen facility and that the end time is later."""
         cleaned = super().clean()
         facility, turf = cleaned.get("facility"), cleaned.get("turf")
         if facility and turf and turf.facility_id != facility.pk:
@@ -60,10 +68,12 @@ class MaintenanceForm(forms.ModelForm):
 
 
 class CompletionForm(forms.Form):
+    """Ask when the maintenance work ended."""
     end_at = forms.DateTimeField(label="End time (PKT)", widget=datetime_input())
 
 
 class MaintenanceFilter(forms.Form):
+    """Let users choose which maintenance jobs to see."""
     q = forms.CharField(
         label="Search", max_length=150, required=False,
         widget=forms.TextInput(attrs={"type": "search", "placeholder": "Description, turf or facility"}),
@@ -77,11 +87,13 @@ class MaintenanceFilter(forms.Form):
     date_to = forms.DateField(label="To date", required=False, widget=forms.DateInput(attrs={"type": "date"}))
 
     def __init__(self, *args, facilities, turfs, **kwargs):
+        """Fill the facility and turf lists with the allowed choices."""
         super().__init__(*args, **kwargs)
         self.fields["facility"].queryset = facilities
         self.fields["turf"].queryset = turfs
 
     def clean(self):
+        """Check that the last day is on or after the first day."""
         cleaned = super().clean()
         start, end = cleaned.get("date_from"), cleaned.get("date_to")
         if start and end and end < start:
@@ -89,6 +101,7 @@ class MaintenanceFilter(forms.Form):
         return cleaned
 
     def apply(self, records):
+        """Keep only jobs that match the choices, search words, and dates."""
         values = self.cleaned_data
         if values.get("facility"):
             records = records.filter(turf__facility=values["facility"])

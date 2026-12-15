@@ -25,17 +25,20 @@ owner_required = role_required(User.Role.OWNER)
 
 
 def _render(request, template, tab, title, **context):
+    """Show an owner's expenses or inventory page with its title and tab."""
     return render(request, f"inventory/{template}.html", {
         "kind": "inventory", "section_tab": tab, "page_title": title, "owner": True, **context,
     })
 
 
 def _filter_data(request):
+    """Use this month so far unless the owner picks other dates."""
     today = timezone.localdate()
     return {"date_from": today.replace(day=1), "date_to": today, **request.GET.dict()}
 
 
 def _period(rows, field, criteria, *, timed=False):
+    """Keep records that fall between the chosen dates."""
     start, end = criteria.get("date_from"), criteria.get("date_to")
     if timed:
         if start and start > date.min:
@@ -54,6 +57,7 @@ def _period(rows, field, criteria, *, timed=False):
 @require_safe
 @never_cache
 def overview(request):
+    """Show the owner a summary of bookings, payments, costs, stock, and repairs."""
     facilities = finance.owner_facilities(request.user).filter(deleted_at__isnull=True)
     filters = FinanceFilter(_filter_data(request), facilities=facilities)
     if filters.is_valid():
@@ -84,6 +88,7 @@ def overview(request):
 @require_safe
 @never_cache
 def expenses(request):
+    """Show the owner's costs and let them search or narrow down the list."""
     facilities = finance.owner_facilities(request.user)
     owned = finance.owner_expenses(request.user)
     categories = owned.order_by("category").values_list("category", flat=True).distinct()
@@ -113,6 +118,7 @@ def expenses(request):
 @require_safe
 @never_cache
 def expense_detail(request, pk):
+    """Show the details of one expense that belongs to the owner."""
     expense = get_object_or_404(finance.owner_expenses(request.user).select_related("facility", "created_by"), pk=pk)
     return _render(request, "expense_detail", "expenses", "Expense details", expense=expense)
 
@@ -121,6 +127,7 @@ def expense_detail(request, pk):
 @require_http_methods(["GET", "POST"])
 @never_cache
 def expense_edit(request, pk=None):
+    """Show the form and save a new or changed expense."""
     expenses = finance.owner_expenses(request.user)
     expense = get_object_or_404(expenses, pk=pk) if pk is not None else None
     allowed = finance.owner_facilities(request.user)

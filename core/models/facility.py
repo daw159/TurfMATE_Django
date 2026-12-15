@@ -1,10 +1,14 @@
+"""Store facilities, turfs, prices, and staff access."""
+
 from django.conf import settings
 from django.db import models, router, transaction
 from django.db.models import F, Q
 
 
 class Facility(models.Model):
+    """Store a place to play, its owner, and its approval status."""
     class ApprovalStatus(models.TextChoices):
+        """List the possible results of a facility review."""
         PENDING = "pending", "Pending"
         APPROVED = "approved", "Approved"
         REJECTED = "rejected", "Rejected"
@@ -26,9 +30,11 @@ class Facility(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
+        """Use the facility name when showing it as text."""
         return self.name
 
     def save(self, *args, **kwargs):
+        """Save the facility and ask for a new review if its name, owner, or address changes."""
         update_fields = kwargs.get("update_fields")
         identity = {"name", "owner_id", "address"}
         if self._state.adding:
@@ -55,19 +61,23 @@ class Facility(models.Model):
             return super().save(*args, **kwargs)
 
     class Meta:
+        """Limit the facility's review status to the allowed choices."""
         constraints = [
             models.CheckConstraint(condition=Q(approval_status__in=["pending", "approved", "rejected", "suspended"]), name="facility_approval_status_valid"),
         ]
 
 
 class Turf(models.Model):
+    """Store a turf's facility, sport, hourly price, and status."""
     class Sport(models.TextChoices):
+        """List the sports a turf can be used for."""
         CRICKET = "cricket", "Cricket"
         FOOTBALL = "football", "Football"
         PADEL = "padel", "Padel"
         OTHER = "other", "Other"
 
     class Status(models.TextChoices):
+        """List whether the turf is active, inactive, or under repair."""
         ACTIVE = "active", "Active"
         INACTIVE = "inactive", "Inactive"
         MAINTENANCE = "maintenance", "Maintenance"
@@ -83,6 +93,7 @@ class Turf(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        """Set rules for the turf's sport, status, price, and player limit."""
         constraints = [
             models.CheckConstraint(condition=Q(sport__in=["cricket", "football", "padel", "other"]), name="turf_sport_valid"),
             models.CheckConstraint(condition=Q(status__in=["active", "inactive", "maintenance"]), name="turf_status_valid"),
@@ -92,6 +103,7 @@ class Turf(models.Model):
 
 
 class PricingRule(models.Model):
+    """Store a special price and the days and times when it applies."""
     turf = models.ForeignKey("Turf", on_delete=models.PROTECT)
     name = models.CharField(max_length=100)
     weekday = models.PositiveSmallIntegerField(null=True, blank=True)
@@ -103,6 +115,7 @@ class PricingRule(models.Model):
     is_active = models.BooleanField(default=True)
 
     class Meta:
+        """Set rules for the price, dates, and times."""
         constraints = [
             models.CheckConstraint(condition=Q(weekday__lte=6) | Q(weekday__isnull=True), name="price_day_valid"),
             models.CheckConstraint(condition=Q(valid_from__isnull=True) | Q(valid_to__isnull=True) | Q(valid_to__gte=F("valid_from")), name="price_ordered_dates"),
@@ -112,6 +125,7 @@ class PricingRule(models.Model):
 
 
 class StaffAssignment(models.Model):
+    """Store which staff member can work at a facility and who gave them access."""
     facility = models.ForeignKey("Facility", on_delete=models.PROTECT)
     staff = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="assignments")
     assigned_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="issued_assignments")
@@ -119,6 +133,7 @@ class StaffAssignment(models.Model):
     is_active = models.BooleanField(default=True)
 
     class Meta:
+        """Allow only one record for each staff member at each facility."""
         constraints = [
             models.UniqueConstraint(fields=["facility", "staff"], name="unique_facility_staff"),
         ]

@@ -19,6 +19,7 @@ FEATURED_SPORTS = (
 @require_safe
 @never_cache
 def home(request):
+    """Show the home page. Show upcoming bookings to signed-in customers."""
     if request.user.is_authenticated and request.user.role == User.Role.CUSTOMER:
         bookings = Booking.objects.filter(
             customer=request.user, end_at__gt=timezone.now(), status__in=BLOCKING_STATUSES,

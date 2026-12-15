@@ -26,10 +26,12 @@ from .forms import CustomerBookingForm
 
 
 def visible_facilities(user):
+    """Find the facilities this user can see."""
     return staff_facilities(user) if getattr(user, "role", None) == User.Role.STAFF else eligible_facilities()
 
 
 def visible_turfs(user=None):
+    """Find turfs open for booking. Give staff only turfs at their assigned facilities."""
     turfs = eligible_turfs()
     if getattr(user, "role", None) == User.Role.STAFF:
         turfs = turfs.filter(facility__in=staff_facilities(user))
@@ -38,6 +40,7 @@ def visible_turfs(user=None):
 
 @require_safe
 def browse(request):
+    """Show turfs and let people search by name, place, or sport."""
     turfs = visible_turfs()
     query = request.GET.get("q", "").strip()[:100]
     sport = request.GET.get("sport", "")
@@ -57,6 +60,7 @@ def browse(request):
 
 @require_safe
 def facilities(request):
+    """Show facilities that take bookings and let people search for them."""
     query = request.GET.get("q", "").strip()[:100]
     rows = eligible_facilities().order_by("name", "pk")
     if query:
@@ -68,12 +72,14 @@ def facilities(request):
 
 @require_safe
 def turf_detail(request, pk):
+    """Show turf details and the booking form."""
     turf = get_object_or_404(visible_turfs(request.user), pk=pk)
     phone = request.user.phone if request.user.is_authenticated and request.user.role == User.Role.CUSTOMER else ""
     return _render_turf(request, turf, CustomerBookingForm(initial={"customer_phone": phone}))
 
 
 def _render_turf(request, turf, form):
+    """Show turf details, special prices, and the booking form."""
     today = timezone.localdate(timezone=LOCAL_ZONE)
     special_rates = turf.pricingrule_set.filter(is_active=True).filter(
         Q(valid_to__isnull=True) | Q(valid_to__gte=today)
@@ -90,6 +96,7 @@ def _render_turf(request, turf, form):
 @require_safe
 @never_cache
 def turf_availability(request, pk):
+    """Get the free and busy times for a turf on the chosen day."""
     turf = get_object_or_404(visible_turfs(request.user), pk=pk)
     try:
         day = forms.DateField(input_formats=["%Y-%m-%d"]).clean(request.GET.get("date"))
@@ -102,6 +109,7 @@ def turf_availability(request, pk):
 @require_safe
 @never_cache
 def turf_quote(request, pk):
+    """Get the booking price for the chosen turf and times."""
     turf = get_object_or_404(visible_turfs(request.user), pk=pk)
     return booking_quote_response(turf, BookingIntervalForm(request.GET))
 
@@ -109,6 +117,7 @@ def turf_quote(request, pk):
 @role_required(User.Role.CUSTOMER)
 @require_POST
 def book(request, pk):
+    """Send a booking request for the owner to review."""
     turf = get_object_or_404(visible_turfs(request.user), pk=pk)
     form = CustomerBookingForm(request.POST)
     if form.is_valid():
@@ -126,6 +135,7 @@ def book(request, pk):
 @require_safe
 @never_cache
 def bookings(request):
+    """Show the customer's bookings and count them by status."""
     rows = Booking.objects.filter(customer=request.user).select_related("turf__facility").order_by("-start_at", "-pk")
     return render(request, "customer/bookings.html", {
         "booking_counts": breakdown(rows, "status", Booking.Status.choices),
@@ -137,6 +147,7 @@ def bookings(request):
 @require_safe
 @never_cache
 def booking_detail(request, pk):
+    """Show one of the customer's bookings and how much is left to pay."""
     bookings = with_payment_balances(Booking.objects.select_related("turf__facility").filter(customer=request.user))
     booking = get_object_or_404(bookings, pk=pk)
     return render(request, "customer/bookings.html", {"booking": booking})
@@ -144,6 +155,7 @@ def booking_detail(request, pk):
 
 @require_safe
 def facility_detail(request, pk):
+    """Show a facility and the turfs the user can see there."""
     facility = get_object_or_404(
         visible_facilities(request.user).prefetch_related(Prefetch("turf_set", queryset=visible_turfs(request.user))),
         pk=pk,

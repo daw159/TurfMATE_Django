@@ -5,6 +5,7 @@ from .services.booking import booking_quote
 
 
 def booking_quote_response(turf, form):
+    """Send the booking price or an error if the booking cannot be made."""
     if not form.is_valid():
         return JsonResponse({"error": "Enter valid start and end dates and times."}, status=400)
     try:

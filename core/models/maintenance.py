@@ -1,10 +1,14 @@
-﻿from django.conf import settings
+﻿"""Store repair work done on turfs."""
+
+from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
 
 
 class MaintenanceRecord(models.Model):
+    """Store the work, cost, times, and status of a turf repair job."""
     class Status(models.TextChoices):
+        """List whether repair work is planned, started, or finished."""
         PLANNED = "planned", "Planned"
         IN_PROGRESS = "in_progress", "In progress"
         COMPLETED = "completed", "Completed"
@@ -19,6 +23,7 @@ class MaintenanceRecord(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        """Set rules for repair status, start and end times, and cost."""
         constraints = [
             models.CheckConstraint(condition=Q(status__in=["planned", "in_progress", "completed"]), name="maintenancerecord_status_valid"),
             models.CheckConstraint(condition=Q(end_at__isnull=True) | Q(end_at__gt=F("start_at")), name="maintenance_interval"),

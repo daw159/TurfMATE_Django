@@ -14,6 +14,7 @@ from core.services import maintenance
 
 
 def _render(request, template, **context):
+    """Show a maintenance page with the right layout for the user's role."""
     return render(request, f"inventory/maintenance_{template}.html", {
         "kind": "maintenance", "section_tab": "maintenance", "page_title": "Maintenance",
         "owner": request.user.role == User.Role.OWNER, **context,
@@ -21,10 +22,12 @@ def _render(request, template, **context):
 
 
 def _records(request):
+    """Find the maintenance records the user can see."""
     return maintenance.maintenance_records(request.user).select_related("turf__facility", "created_by")
 
 
 def _choices(request):
+    """Get the facilities and turfs the user can choose."""
     facilities = maintenance.maintenance_facilities(request.user).order_by("name", "pk")
     turfs = Turf.objects.filter(facility__in=facilities).select_related("facility").order_by(
         "facility__name", "name", "pk",
@@ -33,12 +36,14 @@ def _choices(request):
 
 
 def _validation_errors(form, error):
+    """Put each error on the form or next to the right field."""
     errors = error.message_dict if hasattr(error, "error_dict") else {None: error.messages}
     for field, messages in errors.items():
         form.add_error(field if field in form.fields else None, messages)
 
 
 def _detail(request, record, *, completion=None):
+    """Show a maintenance job and the actions the user can take."""
     actions = maintenance.TRANSITIONS.get(record.status, ())
     if maintenance.Status.COMPLETED in actions and completion is None:
         completion = CompletionForm(initial={"end_at": record.end_at})
@@ -47,6 +52,7 @@ def _detail(request, record, *, completion=None):
 
 @require_safe
 def dashboard(request):
+    """Show the maintenance jobs and let the user narrow down the list."""
     facilities, turfs = _choices(request)
     filters = MaintenanceFilter(request.GET, facilities=facilities, turfs=turfs)
     records = _records(request)
@@ -59,11 +65,13 @@ def dashboard(request):
 
 @require_safe
 def detail(request, pk):
+    """Open one maintenance job the user can see."""
     return _detail(request, get_object_or_404(_records(request), pk=pk))
 
 
 @require_http_methods(["GET", "POST"])
 def edit(request, pk=None):
+    """Show the form and save a new or changed maintenance job."""
     record = get_object_or_404(_records(request), pk=pk) if pk is not None else None
     if record and record.status not in maintenance.BLOCKING_STATUSES:
         raise Http404
@@ -95,6 +103,7 @@ def edit(request, pk=None):
 
 @require_POST
 def status(request, pk, target):
+    """Change a job's status. Use the given end time when marking the job done."""
     record = get_object_or_404(_records(request), pk=pk)
     if target == maintenance.Status.COMPLETED:
         completion = CompletionForm(request.POST)
@@ -116,6 +125,7 @@ def status(request, pk, target):
 
 
 def maintenance_patterns(role):
+    """Set up the maintenance page links for this role."""
     guard = role_required(role)
     return [
         path("maintenance/", guard(dashboard), name="maintenance"),

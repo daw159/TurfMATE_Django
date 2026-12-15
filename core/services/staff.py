@@ -1,3 +1,5 @@
+"""Manage staff accounts and the facilities where they can work."""
+
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
@@ -9,14 +11,17 @@ from core.permissions import operational_facilities
 
 
 def owner_assignments(owner):
+    """Find staff assignments made by the owner at their own facilities."""
     return StaffAssignment.objects.filter(facility__owner=owner, assigned_by=owner)
 
 
 def assignable_facilities(owner):
+    """Find the owner's facilities that are open and can take bookings."""
     return operational_facilities().filter(owner=owner)
 
 
 def owner_staff(owner):
+    """List the owner's staff and show who can use at least one facility."""
     assignments = owner_assignments(owner)
     return User.objects.filter(role=User.Role.STAFF, pk__in=assignments.values("staff_id")).annotate(
         has_access=Exists(assignments.filter(
@@ -26,10 +31,12 @@ def owner_staff(owner):
 
 
 def shared_staff(owner, member):
+    """Check if the staff member has an assignment outside this owner's list."""
     return member.assignments.exclude(facility__owner=owner, assigned_by=owner).exists()
 
 
 def _lock_member(owner, member):
+    """Check the owner's access and lock the staff account when there is one."""
     if not owner.is_authenticated or not owner.is_active or owner.role != User.Role.OWNER:
         raise PermissionDenied
     if member is not None:
@@ -41,6 +48,7 @@ def _lock_member(owner, member):
 
 @transaction.atomic
 def save_staff(*, owner, facility_ids, name, email, phone, member=None, password=None):
+    """Add or update a staff account and set the facilities it can use."""
     member = _lock_member(owner, member)
     ids = set(facility_ids)
     approved = set(assignable_facilities(owner).select_for_update().filter(pk__in=ids).values_list("pk", flat=True))
@@ -70,6 +78,7 @@ def save_staff(*, owner, facility_ids, name, email, phone, member=None, password
 
 @transaction.atomic
 def set_staff_access(*, owner, member, active):
+    """Turn a staff member's access to this owner's facilities on or off."""
     member = _lock_member(owner, member)
     assignments = owner_assignments(owner).filter(staff=member)
     if active:

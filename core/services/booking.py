@@ -1,3 +1,5 @@
+"""Check booking times and prices, save bookings, and change their status."""
+
 import re
 from datetime import UTC, datetime, time, timedelta
 from decimal import Decimal
@@ -24,16 +26,19 @@ TRANSITIONS = {
 
 
 def eligible_facilities():
+    """Find facilities that can take bookings."""
     return operational_facilities()
 
 
 def eligible_turfs():
+    """Find active turfs that can take bookings."""
     return Turf.objects.filter(
         facility__in=eligible_facilities(), status=Turf.Status.ACTIVE, deleted_at__isnull=True,
     )
 
 
 def validate_interval(start_at, end_at):
+    """Check that the booking is in the future and lasts 30 minutes to 12 hours."""
     if any(not isinstance(value, datetime) or timezone.is_naive(value) for value in (start_at, end_at)):
         raise ValidationError("Enter a start and end date and time with a time zone.")
     try:
@@ -50,11 +55,13 @@ def validate_interval(start_at, end_at):
 
 
 def validate_phone(phone):
+    """Check the phone number has at least seven digits and uses allowed signs."""
     if not re.fullmatch(r"[+0-9 ()-]{7,30}", phone) or sum(character.isdigit() for character in phone) < 7:
         raise ValidationError("Enter a valid contact phone number with at least seven digits.")
 
 
 def _require_eligible(turf):
+    """Stop the booking if the turf or its facility is closed for bookings."""
     facility = turf.facility
     if (turf.status != Turf.Status.ACTIVE or turf.deleted_at or facility.deleted_at
             or not facility.is_active or facility.approval_status != Facility.ApprovalStatus.APPROVED):
@@ -62,6 +69,7 @@ def _require_eligible(turf):
 
 
 def blocking_bookings(turf, start_at, end_at):
+    """Find pending or confirmed bookings that use any of the chosen time."""
     bookings = Booking.objects.filter(
         turf=turf, status__in=BLOCKING_STATUSES, end_at__gt=start_at,
     )
@@ -71,6 +79,7 @@ def blocking_bookings(turf, start_at, end_at):
 
 
 def _blocks(turf, start_at, end_at, *, excluding=None):
+    """Find bookings and repair work that block the chosen time."""
     bookings = blocking_bookings(turf, start_at, end_at)
     if excluding is not None:
         bookings = bookings.exclude(pk=excluding)
@@ -85,6 +94,7 @@ def _blocks(turf, start_at, end_at, *, excluding=None):
 
 
 def _status(start_at, end_at, blocks):
+    """Tell if the time is free, booked, waiting for approval, or blocked for repairs."""
     statuses = {status for start, end, status in blocks if start < end_at and (end is None or end > start_at)}
     if Booking.Status.CONFIRMED in statuses:
         return "booked"
@@ -94,6 +104,7 @@ def _status(start_at, end_at, blocks):
 
 
 def _require_available(turf, start_at, end_at, *, excluding=None):
+    """Stop the booking if another booking or repair job uses any of the chosen time."""
     status = _status(start_at, end_at, _blocks(turf, start_at, end_at, excluding=excluding))
     if status == "maintenance":
         raise ValidationError("Maintenance blocks part of this interval. Choose another time.")
@@ -102,7 +113,7 @@ def _require_available(turf, start_at, end_at, *, excluding=None):
 
 
 def daily_slots(turf, day):
-    """Return local hourly slots with public availability statuses for one day."""
+    """Show the status of each hour on the chosen day."""
     _require_eligible(turf)
     if day == datetime.max.date():
         raise ValidationError("Choose a valid booking date.")
@@ -124,7 +135,7 @@ def daily_slots(turf, day):
 
 
 def booking_quote(turf, start_at, end_at):
-    """Preview availability and pricing. Creation repeats these checks under lock."""
+    """Check that the turf is free and get the price for the chosen time."""
     duration = validate_interval(start_at, end_at)
     _require_eligible(turf)
     _require_available(turf, start_at, end_at)
@@ -136,10 +147,12 @@ def booking_quote(turf, start_at, end_at):
 
 
 def lock_turf(turf_id):
+    """Lock the turf so two changes cannot happen at the same time."""
     return Turf.objects.select_related("facility").select_for_update().get(pk=turf_id)
 
 
 def lock_operator(actor):
+    """Check that an owner or staff member can act. Lock the staff account."""
     if not actor.is_authenticated or not actor.is_active:
         raise PermissionDenied
     if actor.role == User.Role.STAFF:
@@ -153,6 +166,7 @@ def lock_operator(actor):
 
 
 def _require_operator_access(actor, turf):
+    """Check that the owner or staff member can manage bookings for the turf."""
     if actor.role == User.Role.OWNER:
         allowed = turf.facility.owner_id == actor.pk
     else:
@@ -163,7 +177,7 @@ def _require_operator_access(actor, turf):
 
 @transaction.atomic
 def create_booking(*, actor, turf, start_at, end_at, customer_phone, source, customer_name="", notes=""):
-    """Create a pending customer booking or a confirmed operational booking."""
+    """Check times and price again, then save a request or confirm a staff or owner booking."""
     if not actor.is_authenticated or not actor.is_active:
         raise PermissionDenied
     if source == Booking.Source.ONLINE:
@@ -197,7 +211,7 @@ def create_booking(*, actor, turf, start_at, end_at, customer_phone, source, cus
 
 @transaction.atomic
 def change_status(*, actor, booking, status):
-    """Apply an authorized transition under the same turf lock as creation."""
+    """Lock the turf and check if the booking can move to the new status."""
     actor = lock_operator(actor)
     turf = lock_turf(booking.turf_id)
     _require_operator_access(actor, turf)

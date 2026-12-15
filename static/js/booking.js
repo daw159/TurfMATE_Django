@@ -1,3 +1,6 @@
+/** Help users pick booking times and see the price. */
+
+/** Ask the server for booking data and report any error. */
 async function bookingData(endpoint, params, signal) {
     const url = new URL(endpoint, location.href);
     url.search = new URLSearchParams(params);
@@ -20,6 +23,7 @@ for (const form of document.querySelectorAll('[data-booking-form]')) {
     const initialQuoteText = quoteText.textContent;
     let quoteRequest;
 
+    /** Show the latest price and length for the chosen times. */
     async function updateQuote() {
         quoteRequest?.abort();
         duration.textContent = '';
@@ -66,6 +70,7 @@ for (const form of document.querySelectorAll('[data-booking-form]')) {
     let slotsRequest;
     let anchor = null;
 
+    /** Load the hours for the chosen day and show which are free. */
     async function loadSlots() {
         slotsRequest?.abort();
         anchor = null;
@@ -104,6 +109,7 @@ for (const form of document.querySelectorAll('[data-booking-form]')) {
         }
     }
 
+    /** Pick up to 12 free hours in a row and update the price. */
     grid.addEventListener('click', event => {
         const button = event.target.closest('[data-slot]');
         if (!button || button.disabled) return;
@@ -126,6 +132,7 @@ for (const form of document.querySelectorAll('[data-booking-form]')) {
         updateQuote();
     });
 
+    /** Switch between picking hours from the list and entering times by hand. */
     function setMethod(quick) {
         quickTab.setAttribute('aria-selected', quick);
         customTab.setAttribute('aria-selected', !quick);
@@ -144,10 +151,12 @@ for (const form of document.querySelectorAll('[data-booking-form]')) {
 
     tabs.hidden = false;
     date.addEventListener('input', loadSlots);
+    /** Open the booking tab the user clicks. */
     tabs.addEventListener('click', event => {
         const tab = event.target.closest('[role=tab]');
         if (tab && tab.getAttribute('aria-selected') === 'false') setMethod(tab === quickTab);
     });
+    /** Use the arrow keys to switch between booking tabs. */
     tabs.addEventListener('keydown', event => {
         if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
         event.preventDefault();

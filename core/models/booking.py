@@ -1,10 +1,14 @@
-﻿from django.conf import settings
+﻿"""Store turf bookings and the rules for their saved details."""
+
+from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
 
 
 class Booking(models.Model):
+    """Store who booked a turf, the time, the price, and the booking status."""
     class Status(models.TextChoices):
+        """List the possible states of a booking."""
         PENDING = "pending", "Pending"
         CONFIRMED = "confirmed", "Confirmed"
         REJECTED = "rejected", "Rejected"
@@ -12,6 +16,7 @@ class Booking(models.Model):
         CANCELLED = "cancelled", "Cancelled"
 
     class Source(models.TextChoices):
+        """List how a booking was made."""
         ONLINE = "online", "Online"
         WALK_IN = "walk_in", "Walk in"
         PHONE = "phone", "Phone"
@@ -33,9 +38,11 @@ class Booking(models.Model):
 
     @property
     def duration_minutes(self):
+        """Find how many whole minutes the booking lasts."""
         return int((self.end_at - self.start_at).total_seconds() // 60)
 
     class Meta:
+        """Set rules for booking details and help Django find bookings by time."""
         indexes = [models.Index(fields=["turf", "status", "start_at"], name="booking_availability_idx")]
         constraints = [
             models.CheckConstraint(condition=Q(status__in=["pending", "confirmed", "rejected", "completed", "cancelled"]), name="booking_status_valid"),

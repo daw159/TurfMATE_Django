@@ -1,3 +1,5 @@
+"""Set turf prices and work out the cost of a booking."""
+
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from itertools import combinations
@@ -18,6 +20,7 @@ CENT = Decimal("0.01")
 
 
 def _window(rule, day):
+    """Get the start and end for this rule on one day, even if it ends after midnight."""
     start = datetime.combine(day, rule.start_time)
     end = datetime.combine(day, rule.end_time)
     if rule.end_time < rule.start_time:
@@ -26,6 +29,7 @@ def _window(rule, day):
 
 
 def _overlap(first, second):
+    """Check if two price rules can apply at the same time."""
     anchor = date(2000, 1, 3)
     first_start, first_end = _window(first, anchor)
     for offset in (-1, 0, 1):
@@ -53,12 +57,12 @@ def _overlap(first, second):
 
 
 def schedule_revision(rules):
-    """Identify a schedule whose rows are replaced together on every save."""
+    """Use saved rule IDs to tell if the prices changed while the owner was editing."""
     return ",".join(str(pk) for pk in sorted(rule.pk for rule in rules))
 
 
 def weekly_rules(slots, weekend_days):
-    """Expand validated weekday/weekend slots into one rule per start day."""
+    """Make one rule per day for each time slot, using weekday or weekend prices."""
     weekend_days = set(weekend_days)
     return [
         PricingRule(name=slot["name"], weekday=day, start_time=slot["start_time"], end_time=slot["end_time"],
@@ -70,7 +74,7 @@ def weekly_rules(slots, weekend_days):
 
 @transaction.atomic
 def replace_schedule(turf, rules, *, expected_revision=None, preserve_existing=False):
-    """Save unsaved rules together, optionally retaining the current rows."""
+    """Check for price rules that use the same time, then add or replace the rules."""
     locked_turf = Turf.objects.select_for_update().get(pk=turf.pk)
     current = list(PricingRule.objects.select_for_update().filter(turf=locked_turf))
     if expected_revision is not None and schedule_revision(current) != expected_revision:
@@ -96,7 +100,7 @@ def replace_schedule(turf, rules, *, expected_revision=None, preserve_existing=F
 
 
 def quote(turf, start_at, end_at):
-    """Return a PKR total and rate segments for the half-open interval."""
+    """Work out the total price in rupees and show the cost for each part of the booking."""
     if any(not isinstance(value, datetime) or timezone.is_naive(value) for value in (start_at, end_at)):
         raise ValidationError("Supply timezone-aware start and end times.")
     try:
@@ -130,6 +134,7 @@ def quote(turf, start_at, end_at):
     numerator = total = Decimal("0.00")
 
     def add_segment(begin, finish, rule):
+        """Add the cost for this part and round it so all parts add up to the total."""
         nonlocal numerator, total
         rate = rule.hourly_price if rule else base_rate
         numerator += rate * ((finish - begin) // MICROSECOND)

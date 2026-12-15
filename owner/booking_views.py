@@ -22,11 +22,13 @@ manual_quote = owner_required(operations_views.manual_quote)
 
 @owner_required
 def manual(request):
+    """Let the owner make a booking and record money paid up front."""
     return operations_views.manual(request, form_class=OwnerManualBookingForm, create_with_advance=_save_advance,
                                    initial={"submission": submission_token(request.user, "booking:advance")})
 
 
 def _save_advance(*, actor, submission, **values):
+    """Save the booking and its first payment only once."""
     return submit_once(
         actor=actor, action="booking:advance", token=submission,
         save=lambda: finance.create_booking_with_advance(actor=actor, **values),
@@ -34,11 +36,13 @@ def _save_advance(*, actor, submission, **values):
 
 
 def _booking(request, pk):
+    """Find the owner's booking and how much is left to pay."""
     owned = operations_views.scoped_bookings(finance.owner_facilities(request.user))
     return get_object_or_404(finance.with_payment_balances(owned), pk=pk)
 
 
 def _detail(request, booking, payment_form):
+    """Show the booking, past payments, and the form for a new payment."""
     payments = booking.payment_set.select_related("recorded_by").order_by("-paid_at", "-pk")
     return operations_views.render_detail(
         request, booking, payment_form=payment_form, payments=Paginator(payments, 25).get_page(request.GET.get("page")),
@@ -50,6 +54,7 @@ def _detail(request, booking, payment_form):
 @require_safe
 @never_cache
 def detail(request, pk):
+    """Open a booking and get the payment form ready."""
     form = PaymentForm(initial={"submission": submission_token(request.user, f"booking:{pk}:payment")})
     return _detail(request, _booking(request, pk), form)
 
@@ -58,6 +63,7 @@ def detail(request, pk):
 @require_POST
 @never_cache
 def payment(request, pk):
+    """Check the form and record a payment for the booking."""
     booking = _booking(request, pk)
     form = PaymentForm(request.POST)
     if form.is_valid():

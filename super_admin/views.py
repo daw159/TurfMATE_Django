@@ -31,6 +31,7 @@ DECISIONS = {
 @require_safe
 @never_cache
 def dashboard(request):
+    """Show site totals, recent facilities, and recent bookings to the admin."""
     users = User.objects.all()
     roles = dict(breakdown(users, "role", User.Role.choices))
     facilities = Facility.objects.filter(deleted_at__isnull=True)
@@ -62,6 +63,7 @@ def dashboard(request):
 @require_safe
 @never_cache
 def reports(request):
+    """Show site reports for users, bookings, and facilities between two dates."""
     data = request.GET.copy()
     start_default, end_default = ReportDatesForm().default_dates(timezone.localdate())
     data.setdefault("start", start_default.isoformat())
@@ -96,16 +98,20 @@ def reports(request):
 
 
 class ReviewForm(forms.Form):
+    """Ask the admin for a decision about a facility and a reason when needed."""
     decision = forms.ChoiceField()
     reason = forms.CharField(max_length=1000, required=False, widget=forms.Textarea(attrs={"rows": 3}))
     version = forms.CharField(widget=forms.HiddenInput)
 
     def __init__(self, *args, facility, **kwargs):
+        """Set the allowed choices and remember when the facility was last changed."""
         super().__init__(*args, **kwargs)
         self.fields["decision"].choices = [(status, status.label) for status in DECISIONS[facility.approval_status]]
         self.initial["version"] = facility.updated_at.isoformat()
 
     def clean(self):
+        """Check that the facility is up to date and that the decision has a reason if
+        needed."""
         data = super().clean()
         if data.get("version") != self.initial["version"]:
             raise forms.ValidationError("This facility changed since you opened it. Reload it before reviewing.")
@@ -117,6 +123,7 @@ class ReviewForm(forms.Form):
 @role_required(User.Role.SUPER_ADMIN)
 @require_safe
 def facilities(request):
+    """Show the admin a list of facilities with search and status filters."""
     rows = Facility.objects.filter(deleted_at__isnull=True).select_related("owner", "reviewer")
     status = request.GET.get("status", "")
     query = request.GET.get("q", "").strip()[:100]
@@ -134,6 +141,7 @@ def facilities(request):
 @require_http_methods(["GET", "POST"])
 @transaction.atomic
 def review(request, pk):
+    """Show the review form and save the admin's decision about a facility."""
     rows = Facility.objects.filter(deleted_at__isnull=True)
     posted = request.method == "POST"
     facility = get_object_or_404(rows.select_for_update() if posted else rows, pk=pk)

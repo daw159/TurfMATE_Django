@@ -1,3 +1,5 @@
+"""Count records and prepare numbers for report charts."""
+
 from calendar import day_name
 from datetime import UTC, date, datetime, time, timedelta
 
@@ -8,21 +10,25 @@ from core.services.pricing import LOCAL_ZONE
 
 
 def midnight(day):
+    """Get midnight at the start of the day in Karachi."""
     return datetime.combine(day, time.min, tzinfo=LOCAL_ZONE)
 
 
 def in_period(rows, field, start, end, *, date_field=False):
+    """Keep records dated on or between the first and last days."""
     if date_field:
         return rows.filter(**{f"{field}__range": (start, end)})
     return rows.filter(**{f"{field}__gte": midnight(start), f"{field}__lt": midnight(end + timedelta(days=1))})
 
 
 def breakdown(rows, field, choices):
+    """Count records for each choice, even when the count is zero."""
     counts = dict(rows.order_by().values(field).annotate(total=Count("pk")).values_list(field, "total"))
     return [(label, counts.get(key, 0)) for key, label in choices]
 
 
 def weekday_counts(rows, start):
+    """Count bookings by day of the week in Karachi."""
     counts = [0] * 7
     if start >= date(2010, 1, 1):
         local = ExpressionWrapper(F("start_at") + timedelta(hours=5), output_field=DateTimeField())
@@ -37,6 +43,7 @@ def weekday_counts(rows, start):
 
 
 def trend_periods(start, end):
+    """Split the date range into days, weeks, or months based on its length."""
     days = (end - start).days + 1
     if days <= 45:
         while start <= end:
@@ -58,6 +65,7 @@ def trend_periods(start, end):
 
 def trend(rows, field, periods, aggregate=None, *, date_field=False):
     # Use local boundaries even on MySQL servers without installed time zone tables.
+    """Count records or add up a chosen value for each part of the date range."""
     buckets = Case(*(When(**{
         f"{field}__gte": start if date_field else midnight(start),
         f"{field}__lt": stop if date_field else midnight(stop),
@@ -70,12 +78,14 @@ def trend(rows, field, periods, aggregate=None, *, date_field=False):
 
 
 def chart(title, values, suffix=""):
+    """Set bar sizes by comparing each value with the largest value by size."""
     values = list(values)
     maximum = max((abs(value) for _, value in values), default=0) or 1
     return title, [(label, value, round(abs(value) * 100 / maximum)) for label, value in values], suffix
 
 
 def line_chart(title, series):
+    """Set the points and labels for a line chart."""
     labels = [label for label, _, _ in series[0][1]]
     amounts = [value for _, data, _ in series for _, value, _ in data]
     low, high = min([0, *amounts]), max([0, *amounts])
@@ -83,6 +93,7 @@ def line_chart(title, series):
     step = (width - 64) / max(1, len(labels) - 1)
 
     def y(value):
+        """Turn a value into its height on the chart."""
         return 138 - round(122 * (value - low) / (high - low or 1))
 
     ticks = [(32 + round(index * step), label) for index, label in enumerate(labels)]
@@ -94,6 +105,7 @@ def line_chart(title, series):
 
 
 def donut_chart(title, values):
+    """Set the colors and sizes of the parts in a ring chart."""
     colors = ("#d5963c", "#368abc", "#b84c43", "#479066", "#74828c")
     total = sum(value for _, value in values)
     start = 0

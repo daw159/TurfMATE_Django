@@ -8,14 +8,17 @@ from core.services.pricing import LOCAL_ZONE
 
 
 class ReportDatesForm(forms.Form):
+    """Ask for the first and last days of a report."""
     start = forms.DateField(label="From", required=False, widget=forms.DateInput(attrs={"type": "date"}))
     end = forms.DateField(label="To", required=False, widget=forms.DateInput(attrs={"type": "date"}))
     max_days = 367
 
     def default_dates(self, today):
+        """Use today and the 29 days before it when dates are left blank."""
         return today - timedelta(days=29), today
 
     def clean(self):
+        """Fill in missing dates and check that the date range is allowed."""
         data = super().clean()
         today = timezone.localdate(timezone=LOCAL_ZONE)
         default_start, default_end = self.default_dates(today)
@@ -32,12 +35,16 @@ class ReportDatesForm(forms.Form):
 
 
 class TurfChoiceField(forms.ModelChoiceField):
+    """Show both the turf and facility names in each choice."""
     def label_from_instance(self, turf):
+        """Make the list label with the turf and facility names."""
         return f"{turf.name} · {turf.facility.name}"
 
 
 class TurfSelect(forms.Select):
+    """Make a turf list that knows which facility each turf is in."""
     def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        """Add the facility ID to the turf choice."""
         option = super().create_option(name, value, label, selected, index, subindex, attrs)
         if value:
             option["attrs"]["data-facility"] = value.instance.facility_id
@@ -45,6 +52,7 @@ class TurfSelect(forms.Select):
 
 
 class OwnerReportForm(ReportDatesForm):
+    """Let the owner choose dates and other filters for a report."""
     facility = forms.ModelChoiceField(Facility.objects.none(), required=False, empty_label="All facilities")
     turf = TurfChoiceField(Turf.objects.none(), required=False, empty_label="All turfs", widget=TurfSelect)
     status = forms.ChoiceField(choices=[("", "All statuses"), *Booking.Status.choices], required=False)
@@ -56,6 +64,7 @@ class OwnerReportForm(ReportDatesForm):
     field_order = ("facility", "turf", "status", "period", "start", "end")
 
     def __init__(self, *args, facilities, section, **kwargs):
+        """Show the choices that fit the report and the owner's facilities."""
         super().__init__(*args, **kwargs)
         self.fields["facility"].queryset = facilities
         if section in ("bookings", "financial"):
@@ -68,6 +77,7 @@ class OwnerReportForm(ReportDatesForm):
             del self.fields["status"]
 
     def default_dates(self, today):
+        """Get the first and last days for the time period the owner picked."""
         period = self.cleaned_data.get("period")
         if period == "today":
             return today, today
@@ -81,6 +91,7 @@ class OwnerReportForm(ReportDatesForm):
         return today.replace(day=1), today
 
     def clean(self):
+        """Check the report dates and make sure the turf is in the chosen facility."""
         preset = self.cleaned_data.get("period")
         if preset and preset != "custom":
             self.cleaned_data.pop("start", None)

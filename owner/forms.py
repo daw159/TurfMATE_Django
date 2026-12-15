@@ -18,6 +18,7 @@ SUGGESTED_SLOTS = [
 
 
 class FacilityForm(forms.ModelForm):
+    """Ask for the details of a new or existing facility."""
     class Meta:
         model = Facility
         fields = ("name", "description", "address", "city", "phone", "is_active")
@@ -25,11 +26,13 @@ class FacilityForm(forms.ModelForm):
 
 
 class TurfForm(forms.ModelForm):
+    """Ask for the details of a new or existing turf."""
     class Meta:
         model = Turf
         fields = ("facility", "name", "sport", "hourly_price", "capacity", "status")
 
     def __init__(self, *args, facilities, **kwargs):
+        """Fill the facility list and keep an existing turf at its current facility."""
         super().__init__(*args, **kwargs)
         self.fields["facility"].queryset = facilities.order_by("name")
         if self.instance.pk:
@@ -38,6 +41,7 @@ class TurfForm(forms.ModelForm):
 
 
 class PricingRuleForm(forms.ModelForm):
+    """Ask when a special price applies and how much it costs per hour."""
     hourly_price = forms.DecimalField(label="PKR per hour", min_value=0, max_digits=10, decimal_places=2)
     weekday = forms.TypedChoiceField(
         choices=[("", "Every day"), *DAYS],
@@ -57,6 +61,7 @@ class PricingRuleForm(forms.ModelForm):
         }
 
     def clean(self):
+        """Check that the times differ and that the last date is on or after the first date."""
         cleaned = super().clean()
         start, end = cleaned.get("start_time"), cleaned.get("end_time")
         valid_from, valid_to = cleaned.get("valid_from"), cleaned.get("valid_to")
@@ -71,15 +76,19 @@ PricingScheduleFormSet = forms.formset_factory(PricingRuleForm, can_delete=True)
 
 
 class PricingTurfChoice(forms.ModelChoiceField):
+    """Show the facility, turf, and starting price per hour in the list."""
     def label_from_instance(self, turf):
+        """Make the list label with the facility, turf, and starting price."""
         return f"{turf.facility.name} — {turf.name} (base: PKR {turf.hourly_price:.2f}/hr)"
 
 
 class PricingTurfForm(forms.Form):
+    """Ask which turf the owner wants to set prices for."""
     turf = PricingTurfChoice(queryset=Turf.objects.none(), empty_label=None)
 
 
 class PricingWeekendForm(forms.Form):
+    """Ask which days count as the weekend for pricing."""
     weekend_days = forms.TypedMultipleChoiceField(
         label="Weekend days", choices=DAYS, coerce=int, required=False,
         widget=forms.CheckboxSelectMultiple,
@@ -87,6 +96,7 @@ class PricingWeekendForm(forms.Form):
 
 
 class PricingSlotForm(forms.Form):
+    """Ask for a time slot and its weekday and weekend prices."""
     name = forms.CharField(label="Time slot name", max_length=100)
     start_time = forms.TimeField(
         label="Start time", widget=forms.TimeInput(format="%H:%M:%S", attrs={"type": "time", "step": "1"}),
@@ -98,6 +108,7 @@ class PricingSlotForm(forms.Form):
     weekend_price = forms.DecimalField(label="Weekend price (PKR/hr)", min_value=0, max_digits=10, decimal_places=2)
 
     def clean(self):
+        """Check that the start and end times are different."""
         cleaned = super().clean()
         if cleaned.get("start_time") is not None and cleaned["start_time"] == cleaned.get("end_time"):
             self.add_error("end_time", "Start and end times must differ.")
@@ -108,5 +119,6 @@ PricingSlotFormSet = forms.formset_factory(PricingSlotForm, extra=0, can_delete=
 
 
 class PricingPreviewForm(forms.Form):
+    """Ask for start and end times to see how much a booking would cost."""
     start_at = forms.DateTimeField(label="Start date and time", widget=forms.DateTimeInput(attrs={"type": "datetime-local"}))
     end_at = forms.DateTimeField(label="End date and time", widget=forms.DateTimeInput(attrs={"type": "datetime-local"}))

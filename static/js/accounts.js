@@ -1,8 +1,11 @@
+/** Show or hide passwords and give feedback while users type. */
+
 for (const button of document.querySelectorAll('.auth-password-toggle')) {
     const input = document.getElementById(button.getAttribute('aria-controls'));
     input.spellcheck = false;
     input.setAttribute('autocapitalize', 'none');
     button.hidden = false;
+    /** Switch between showing and hiding the password. */
     button.addEventListener('click', () => {
         const show = input.type === 'password';
         input.type = show ? 'text' : 'password';
@@ -18,6 +21,7 @@ if (requirements) {
     const confirmation = document.getElementById(requirements.dataset.confirmField);
     const match = document.getElementById(confirmation.id + '_helptext');
 
+    /** Show which password rules pass and if the two passwords match. */
     function updateFeedback() {
         const value = password.value;
         for (const rule of requirements.querySelectorAll('[data-password-check]:not([data-password-check="server"])')) {

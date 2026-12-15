@@ -25,6 +25,7 @@ from .forms import (
 @role_required(User.Role.OWNER)
 @require_safe
 def dashboard(request):
+    """Show the owner a summary of their facilities and bookings."""
     facilities = Facility.objects.filter(owner=request.user, deleted_at__isnull=True)
     counts = facilities.aggregate(
         facility_count=Count("pk"),
@@ -44,6 +45,7 @@ def dashboard(request):
 @role_required(User.Role.OWNER)
 @require_safe
 def catalog(request, kind):
+    """Show the owner's facilities or turfs, including saved records in the archive."""
     archived = request.GET.get("view") == "archived"
     facilities = Facility.objects.filter(owner=request.user)
     if kind == "facilities":
@@ -65,6 +67,7 @@ def catalog(request, kind):
 @require_http_methods(["GET", "POST"])
 @transaction.atomic
 def edit(request, kind, pk=None):
+    """Show the form and save a new or changed facility or turf."""
     is_facility = kind == "facilities"
     facility_rows = Facility.objects.filter(owner=request.user, deleted_at__isnull=True)
     posted = request.method == "POST"
@@ -93,6 +96,7 @@ def edit(request, kind, pk=None):
 @require_POST
 @transaction.atomic
 def archive(request, kind, pk):
+    """Move a facility or turf into the archive or bring it back."""
     action = request.POST.get("action")
     if action not in ("archive", "restore"):
         return HttpResponseBadRequest("Choose archive or restore.")
@@ -118,6 +122,7 @@ def archive(request, kind, pk):
 @role_required(User.Role.OWNER)
 @require_http_methods(["GET", "POST"])
 def pricing(request, pk=None):
+    """Let the owner set turf prices and check the cost for a booking time."""
     turfs = Turf.objects.filter(
         facility__owner=request.user, facility__deleted_at__isnull=True, deleted_at__isnull=True,
     ).select_related("facility")

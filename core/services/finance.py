@@ -1,3 +1,5 @@
+"""Keep track of booking payments and what owners spend."""
+
 from decimal import Decimal
 
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -17,24 +19,29 @@ CLOSED_STATUSES = (Booking.Status.CANCELLED, Booking.Status.REJECTED)
 
 
 def require_owner(actor):
+    """Check that the user is a signed-in owner who can use their account."""
     if not actor.is_authenticated or not actor.is_active or actor.must_change_password or actor.role != User.Role.OWNER:
         raise PermissionDenied
 
 
 def owner_facilities(actor):
+    """Find the facilities that belong to the owner."""
     require_owner(actor)
     return Facility.objects.filter(owner=actor).order_by("name", "pk")
 
 
 def owner_expenses(actor):
+    """Find what the owner spent on their facilities."""
     return Expense.objects.filter(facility__in=owner_facilities(actor))
 
 
 def payment_totals(queryset, *, amount="amount", kind="kind"):
+    """Add up money received and money paid back."""
     return queryset.aggregate(**_payment_sums(amount, kind))
 
 
 def _payment_sums(amount, kind):
+    """Set up separate sums for money received and money paid back."""
     return {
         "received": Sum(amount, filter=Q(**{kind: Payment.Kind.RECEIVED}), default=ZERO),
         "refunded": Sum(amount, filter=Q(**{kind: Payment.Kind.REFUNDED}), default=ZERO),
@@ -42,11 +49,13 @@ def _payment_sums(amount, kind):
 
 
 def payment_net():
+    """Set up a sum for money received minus money paid back."""
     sums = _payment_sums("amount", "kind")
     return sums["received"] - sums["refunded"]
 
 
 def with_payment_balances(bookings):
+    """Show how much was paid, paid back, and still due for each booking."""
     return bookings.annotate(
         **_payment_sums("payment__amount", "payment__kind"),
     ).annotate(net_received=F("received") - F("refunded")).annotate(
@@ -64,11 +73,13 @@ def with_payment_balances(bookings):
 
 
 def expense_statistics(expenses):
+    """Count expenses and facilities, and add up the money spent."""
     return expenses.aggregate(count=Count("pk"), total=Sum("amount", default=ZERO),
                               facilities=Count("facility", distinct=True))
 
 
 def overview_statistics(bookings, payments, expenses):
+    """Add up booking prices, money still due, payments, and costs."""
     booked = bookings.filter(status__in=BOOKED_STATUSES)
     booked_value = booked.aggregate(total=Sum("total_amount", default=ZERO))["total"]
     outstanding = with_payment_balances(booked).aggregate(total=Sum("outstanding", default=ZERO))["total"]
@@ -82,6 +93,7 @@ def overview_statistics(bookings, payments, expenses):
 
 
 def _positive_amount(amount):
+    """Check that the amount is above zero, fits the limit, and has up to two decimal places."""
     if (not isinstance(amount, Decimal) or not amount.is_finite() or amount <= ZERO
             or amount > Decimal("99999999.99") or amount.as_tuple().exponent < -2):
         raise ValidationError({"amount": "Enter a positive amount with up to two decimal places."})
@@ -89,6 +101,7 @@ def _positive_amount(amount):
 
 @transaction.atomic
 def save_expense(*, actor, facility_id, category, description, amount, expense_date, expense_id=None):
+    """Check and save a new or changed cost for one of the owner's facilities."""
     require_owner(actor)
     _positive_amount(amount)
     allowed = owner_facilities(actor).select_for_update()
@@ -116,6 +129,7 @@ def save_expense(*, actor, facility_id, category, description, amount, expense_d
 
 
 def _record_receipt(actor, booking, amount, method, notes):
+    """Save a payment if the booking is open and the amount is within what is due."""
     _positive_amount(amount)
     if booking.status in CLOSED_STATUSES:
         raise ValidationError("Cannot record payments for cancelled or rejected bookings.")
@@ -131,6 +145,7 @@ def _record_receipt(actor, booking, amount, method, notes):
 
 @transaction.atomic
 def record_payment(*, actor, booking, amount, method, notes=""):
+    """Check that the owner owns the turf, then lock the booking and save the payment."""
     require_owner(actor)
     turf = lock_turf(booking.turf_id)
     if turf.facility.owner_id != actor.pk:
@@ -141,6 +156,7 @@ def record_payment(*, actor, booking, amount, method, notes=""):
 
 @transaction.atomic
 def create_booking_with_advance(*, actor, advance, payment_method, payment_notes="", **booking_details):
+    """Save the booking and its first payment together."""
     require_owner(actor)
     booking = create_booking(actor=actor, **booking_details)
     _record_receipt(actor, booking, advance, payment_method, payment_notes)

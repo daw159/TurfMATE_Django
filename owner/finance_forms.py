@@ -15,15 +15,18 @@ EXPENSE_CATEGORIES = (
 
 
 class FinanceFilter(forms.Form):
+    """Let the owner choose a facility and dates for money records."""
     facility = forms.ModelChoiceField(queryset=Facility.objects.none(), required=False, empty_label="All Facilities")
     date_from = forms.DateField(label="From date", required=False, widget=forms.DateInput(attrs={"type": "date"}))
     date_to = forms.DateField(label="To date", required=False, widget=forms.DateInput(attrs={"type": "date"}))
 
     def __init__(self, *args, facilities, **kwargs):
+        """Fill the facility list with the allowed choices."""
         super().__init__(*args, **kwargs)
         self.fields["facility"].queryset = facilities
 
     def clean(self):
+        """Check that the last day is on or after the first day."""
         values = super().clean()
         start, end = values.get("date_from"), values.get("date_to")
         if start and end and end < start:
@@ -32,6 +35,7 @@ class FinanceFilter(forms.Form):
 
 
 class ExpenseFilter(FinanceFilter):
+    """Let the owner search costs by words, facility, type, and dates."""
     q = forms.CharField(
         label="Search", max_length=150, required=False,
         widget=forms.TextInput(attrs={"type": "search", "placeholder": "Description, category or facility"}),
@@ -39,12 +43,14 @@ class ExpenseFilter(FinanceFilter):
     category = forms.ChoiceField(required=False)
 
     def __init__(self, *args, categories, **kwargs):
+        """Fill the list of cost types and put the fields in order."""
         super().__init__(*args, **kwargs)
         self.fields["category"].choices = [("", "All categories"), *((name, name) for name in categories)]
         self.order_fields(("q", "facility", "category", "date_from", "date_to"))
 
 
 class ExpenseForm(forms.ModelForm):
+    """Ask what the owner spent money on, how much, where, and when."""
     amount = forms.DecimalField(label="Amount (PKR)", max_digits=10, decimal_places=2, min_value=CENT)
     submission = forms.CharField(required=False, widget=forms.HiddenInput)
 
@@ -59,6 +65,7 @@ class ExpenseForm(forms.ModelForm):
         }
 
     def __init__(self, *args, facilities, **kwargs):
+        """Fill the facility list and start new expenses with today's date."""
         super().__init__(*args, **kwargs)
         self.fields["facility"].queryset = facilities
         if not self.instance.pk:
@@ -66,6 +73,7 @@ class ExpenseForm(forms.ModelForm):
 
 
 class PaymentForm(forms.Form):
+    """Ask how much was paid, how it was paid, and for any notes."""
     amount = forms.DecimalField(label="Amount (PKR)", max_digits=10, decimal_places=2, min_value=CENT)
     method = forms.ChoiceField(label="Payment method", choices=Payment.Method.choices)
     notes = forms.CharField(label="Reference or notes", max_length=255, required=False,
@@ -74,6 +82,7 @@ class PaymentForm(forms.Form):
 
 
 class OwnerManualBookingForm(ManualBookingForm):
+    """Ask for booking details and any money the customer paid up front."""
     advance = forms.DecimalField(label="Advance received (PKR)", max_digits=10, decimal_places=2,
                                  min_value=0, required=False)
     payment_method = forms.ChoiceField(choices=Payment.Method.choices, required=False, initial=Payment.Method.CASH)
@@ -81,6 +90,7 @@ class OwnerManualBookingForm(ManualBookingForm):
     submission = forms.CharField(required=False, widget=forms.HiddenInput)
 
     def clean(self):
+        """Check how the customer paid if they paid any money up front."""
         values = super().clean()
         if values.get("advance") and not values.get("payment_method"):
             self.add_error("payment_method", "Choose the method used for the advance.")

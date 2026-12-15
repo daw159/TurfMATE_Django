@@ -30,6 +30,7 @@ manual_quote = staff_required(operations_views.manual_quote)
 @require_safe
 @never_cache
 def dashboard(request):
+    """Show staff their facilities, booking counts, and upcoming bookings."""
     facilities = staff_facilities(request.user).order_by("name", "pk")
     rows = operations_views.scoped_bookings(facilities)
     now = timezone.now()
@@ -54,6 +55,7 @@ def dashboard(request):
 @require_safe
 @never_cache
 def facilities(request):
+    """Show staff their assigned facilities, turfs, and prices."""
     rows = staff_facilities(request.user).order_by("name", "pk")
     turfs = Turf.objects.filter(facility__in=rows, deleted_at__isnull=True).select_related("facility").order_by(
         "facility__name", "name", "pk",
@@ -71,6 +73,7 @@ def facilities(request):
 @require_safe
 @never_cache
 def availability(request, pk):
+    """Get the free and busy times for a turf at a staff member's assigned facility."""
     turf = get_object_or_404(eligible_turfs().filter(
         facility__in=staff_facilities(request.user),
     ).select_related("facility"), pk=pk)

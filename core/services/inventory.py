@@ -1,3 +1,5 @@
+"""Keep track of stock items and changes to how much is on hand."""
+
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Count, DecimalField, F, Q, Sum
@@ -14,6 +16,7 @@ LOW_STOCK = Q(is_active=True, quantity__lte=F("reorder_level"))
 
 
 def inventory_facilities(actor):
+    """Find the facilities where the user can manage stock."""
     if not actor.is_authenticated or not actor.is_active or actor.must_change_password:
         return Facility.objects.none()
     if actor.role == User.Role.OWNER:
@@ -22,10 +25,12 @@ def inventory_facilities(actor):
 
 
 def inventory_items(actor):
+    """Find items at the facilities where the user can manage stock."""
     return InventoryItem.objects.filter(facility__in=inventory_facilities(actor))
 
 
 def inventory_statistics(items, *, include_cost):
+    """Count stock items and units. Add up their value when asked."""
     stats = items.aggregate(total=Count("pk"), active=Count("pk", filter=Q(is_active=True)),
                             low=Count("pk", filter=LOW_STOCK), out=Count("pk", filter=Q(is_active=True, quantity=0)))
     totals = {"units": Sum("quantity", default=0)}
@@ -35,6 +40,7 @@ def inventory_statistics(items, *, include_cost):
 
 
 def _write_actor(actor):
+    """Lock the staff account before changing stock."""
     if actor.role == User.Role.STAFF:
         # M06 grant changes lock the same account before modifying assignments.
         return User.objects.select_for_update().get(pk=actor.pk)
@@ -42,6 +48,7 @@ def _write_actor(actor):
 
 
 def _locked_facility(actor, facility_id):
+    """Find and lock a facility where the user can manage stock."""
     facility = inventory_facilities(actor).select_for_update().filter(pk=facility_id).first()
     if facility is None:
         raise PermissionDenied
@@ -49,6 +56,7 @@ def _locked_facility(actor, facility_id):
 
 
 def _locked_item(actor, item_id):
+    """Find and lock a stock item and its facility."""
     item = inventory_items(actor).select_for_update().filter(pk=item_id).first()
     if item is None:
         raise PermissionDenied
@@ -58,6 +66,7 @@ def _locked_item(actor, item_id):
 
 @transaction.atomic
 def save_item(*, actor, details, item_id=None, facility_id=None):
+    """Save a new or changed stock item. Let owners set the cost."""
     actor = _write_actor(actor)
     if item_id is None:
         item = InventoryItem(facility=_locked_facility(actor, facility_id))
@@ -76,6 +85,7 @@ def save_item(*, actor, details, item_id=None, facility_id=None):
 
 @transaction.atomic
 def set_item_active(*, actor, item_id, active):
+    """Let the owner turn a stock item on or off."""
     if actor.role != User.Role.OWNER:
         raise PermissionDenied
     item = _locked_item(actor, item_id)
@@ -86,6 +96,7 @@ def set_item_active(*, actor, item_id, active):
 
 @transaction.atomic
 def record_movement(*, actor, item_id, kind, quantity_change, unit_cost=None, notes=""):
+    """Check the stock change, then save it and update how much stock is on hand."""
     actor = _write_actor(actor)
     if actor.role != User.Role.OWNER and (kind == Kind.PURCHASE or unit_cost is not None):
         raise PermissionDenied

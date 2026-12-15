@@ -1,3 +1,5 @@
+/** Let owners add price rows to the form. */
+
 for (const editor of document.querySelectorAll('[data-pricing-editor]')) {
     const addRule = editor.querySelector('[data-add-pricing-row]');
     const rows = editor.querySelector('[data-pricing-rows]');
@@ -6,6 +8,7 @@ for (const editor of document.querySelectorAll('[data-pricing-editor]')) {
     const maxForms = Number(editor.dataset.maxForms);
 
     addRule.hidden = Number(totalForms.value) >= maxForms;
+    /** Add a price row, update the count, and move to the new row. */
     addRule.addEventListener('click', () => {
         const index = Number(totalForms.value);
         rows.insertAdjacentHTML('beforeend', emptyRow.innerHTML.replaceAll('__prefix__', index));

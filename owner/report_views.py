@@ -51,11 +51,13 @@ EXPORT_NOTES = {
 
 
 def booking_row(row):
+    """Get the booking details that go in one report row."""
     return (row.pk, row.customer_name, row.turf.facility.name, row.turf.name, row.start_at, row.end_at,
             row.get_status_display(), row.get_source_display(), row.total_amount)
 
 
 def financial_metrics(bookings, payments, expenses, *, statement=False):
+    """Add up booking values, payments, refunds, and costs for the report."""
     totals = overview_statistics(bookings, payments, expenses)
     booked = totals["booked"]
     paid_share = max(ZERO, (booked - totals["outstanding"]) * 100 / booked) if booked else ZERO
@@ -71,6 +73,7 @@ def financial_metrics(bookings, payments, expenses, *, statement=False):
 
 
 def export_table(kind, bookings, payments, expenses, items, stock, maintenance):
+    """Get the column names, rows, and values for the chosen download."""
     if kind == "bookings":
         return BOOKING_COLUMNS, bookings, booking_row
     if kind == "payments":
@@ -97,6 +100,7 @@ def export_table(kind, bookings, payments, expenses, items, stock, maintenance):
 
 
 def financial_sections(bookings, payments, expenses):
+    """Make the summary, bookings, payments, and expense tables for the report."""
     metrics, rate = financial_metrics(bookings, payments, expenses, statement=True)
     summary = [(label, value, "") for label, value in metrics]
     summary.append(("Collection rate", "", rate))
@@ -126,12 +130,14 @@ def financial_sections(bookings, payments, expenses):
 
 
 def expense_export(expenses):
+    """Get the column names and values for the expense table."""
     return ("Expense", "Facility", "Date", "Category", "Description", "Amount (PKR)"), expenses, (
         lambda row: (row.pk, row.facility.name, row.expense_date, row.category, row.description, row.amount)
     )
 
 
 def statement_totals(kind, rows):
+    """Make a short list of totals for the chosen report."""
     if kind == "bookings":
         value = rows.filter(status__in=BOOKED_STATUSES).aggregate(total=Sum("total_amount", default=ZERO))["total"]
         return [("Reservations", rows.count()), ("Confirmed and completed booking value (PKR)", value)]
@@ -154,11 +160,13 @@ def statement_totals(kind, rows):
 
 
 def stock_totals(rows):
+    """Count stock changes and add up units added and taken out."""
     return rows.aggregate(total=Count("pk"), added=Sum("quantity_change", filter=Q(quantity_change__gt=0), default=0),
                           removed=Sum("quantity_change", filter=Q(quantity_change__lt=0), default=0))
 
 
 def report_cell(value):
+    """Format a number or date for a report. Leave missing values blank."""
     if isinstance(value, Decimal):
         return f"{value:.2f}"
     if isinstance(value, datetime):
@@ -169,17 +177,22 @@ def report_cell(value):
 
 
 class CSVBuffer:
+    """Pass each CSV line on as soon as it is ready."""
     def write(self, value):
+        """Give the CSV writer its line of text back."""
         return value
 
 
 def export_rows(rows, cells):
+    """Get the values for one report row at a time."""
     for row in rows.iterator(chunk_size=1000) if hasattr(rows, "iterator") else rows:
         yield cells(row)
 
 
 def csv_download(kind, sections):
+    """Send the report as a CSV file, one line at a time."""
     def records():
+        """Make CSV lines and keep spreadsheet apps from running text as a formula."""
         writer = csv.writer(CSVBuffer())
         for index, (title, columns, rows, cells) in enumerate(sections):
             if index:
@@ -202,6 +215,7 @@ def csv_download(kind, sections):
 
 
 def table(title, columns, rows, cells=tuple):
+    """Make a table with a title and format its values."""
     return title, columns, [tuple(map(report_cell, cells(row))) for row in rows]
 
 
@@ -209,6 +223,7 @@ def table(title, columns, rows, cells=tuple):
 @require_safe
 @never_cache
 def reports(request, section="overview", download=None):
+    """Show the owner's reports or let the owner download them as CSV or PDF."""
     if section not in TABS:
         raise Http404
     facilities = owner_facilities(request.user).filter(deleted_at__isnull=True)
@@ -413,4 +428,5 @@ def reports(request, section="overview", download=None):
 
 
 def hours(duration):
+    """Turn a length of time into hours, or give zero if it is missing."""
     return Decimal(str(duration.total_seconds())) / 3600 if duration else ZERO

@@ -1,3 +1,5 @@
+"""Plan turf repair work and track when it starts and ends."""
+
 from datetime import datetime
 
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -20,12 +22,14 @@ TRANSITIONS = {
 
 
 def maintenance_facilities(actor):
+    """Find the facilities where the user can manage repair work."""
     if not actor.is_authenticated or not actor.is_active or actor.must_change_password:
         return Facility.objects.none()
     return booking_facilities(actor).filter(deleted_at__isnull=True)
 
 
 def maintenance_records(actor):
+    """Find repair jobs at facilities the user can manage."""
     records = MaintenanceRecord.objects.filter(turf__facility__in=maintenance_facilities(actor))
     if actor.role == User.Role.STAFF:
         records = records.defer("cost")
@@ -33,12 +37,14 @@ def maintenance_records(actor):
 
 
 def maintenance_statistics(records):
+    """Count all repair jobs and count how many have each status."""
     return records.aggregate(total=Count("pk"), **{
         status: Count("pk", filter=Q(status=status)) for status in Status.values
     })
 
 
 def _lock_accessible_turfs(actor, *ids):
+    """Lock the turfs in order and check that the user can manage each one."""
     try:
         turfs = {pk: lock_turf(pk) for pk in sorted(set(ids))}
     except Turf.DoesNotExist as error:
@@ -51,6 +57,7 @@ def _lock_accessible_turfs(actor, *ids):
 
 
 def _locked_record(pk, turf_id):
+    """Lock the current repair record if it still belongs to the same turf."""
     try:
         return MaintenanceRecord.objects.select_for_update().get(pk=pk, turf_id=turf_id)
     except MaintenanceRecord.DoesNotExist as error:
@@ -58,6 +65,7 @@ def _locked_record(pk, turf_id):
 
 
 def _validate_record(record):
+    """Check the repair times and look for bookings that the work would block."""
     times = [record.start_at]
     if record.end_at is not None:
         times.append(record.end_at)
@@ -78,6 +86,7 @@ def _validate_record(record):
 @transaction.atomic
 def save_maintenance(*, actor, turf_id, description, start_at, end_at, cost=None,
                      record_id=None, original_turf_id=None):
+    """Check and save a new or changed repair job for a turf."""
     actor = lock_operator(actor)
     source_id = turf_id if record_id is None else original_turf_id
     turfs = _lock_accessible_turfs(actor, source_id, turf_id)
@@ -102,6 +111,7 @@ def save_maintenance(*, actor, turf_id, description, start_at, end_at, cost=None
 
 @transaction.atomic
 def change_maintenance_status(*, actor, record, status, end_at=None):
+    """Check and save the new repair status. Save the end time when the work is done."""
     actor = lock_operator(actor)
     _lock_accessible_turfs(actor, record.turf_id)
     record = _locked_record(record.pk, record.turf_id)
